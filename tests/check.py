@@ -20,8 +20,9 @@ def fixture(image, name='test.png', kind='PNG', **kw):
 
 
 def load(page, images, selector='#start'):
+    page.click(selector)
     with page.expect_file_chooser() as chooser:
-        page.click(selector)
+        page.click('#content .primary')
     chooser.value.set_files(images)
     page.wait_for_selector('#preview[style]')
 
