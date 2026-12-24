@@ -15,3 +15,4 @@ __pycache__/
 # The explicitly published release binary.
 !downloads/Miqas-1.1.0.apk
 !downloads/Miqas-1.1.1.apk
+!downloads/GPC-Store-Graphics-1.1.2.apk
