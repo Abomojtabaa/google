@@ -1,8 +1,10 @@
 # مِقاس · Miqas
 
+[تنزيل مِقاس 1.1.1 لأندرويد](https://github.com/Abomojtabaa/google/raw/refs/heads/google/downloads/Miqas-1.1.1.apk) · [بصمات التنزيل](downloads/SHA256SUMS)
+
 [النسخ الموقّعة من GitHub Actions](https://github.com/Abomojtabaa/google/actions/workflows/sign-android.yml?query=branch%3Agoogle)
 
-[أرشيف 1.1.0 بالتوقيع السابق](https://github.com/Abomojtabaa/google/raw/refs/heads/google/downloads/Miqas-1.1.0.apk) · [بصمة SHA-256](downloads/SHA256SUMS)
+[أرشيف 1.1.0 بالتوقيع السابق](https://github.com/Abomojtabaa/google/raw/refs/heads/google/downloads/Miqas-1.1.0.apk)
 
 <p align="center">
   <img width="250" alt="قوالب مِقاس" src="docs/home.png">
@@ -41,7 +43,7 @@
 
 ## التثبيت
 
-اختر آخر تشغيل ناجح في صفحة Actions ثم نزّل ملف Miqas-signed من Artifacts. فك الضغط وافتح APK على أندرويد 10 أو أحدث. عند الانتقال من إصدار موقّع بشهادة مختلفة مثل 1.1.0، يلزم إزالة النسخة السابقة قبل التثبيت. احتفظ بنسخ من أي صور مهمة قبل الإزالة. لتنزيل الكود من هذا المستودع اختر فرع `google`.
+نزّل APK مباشرةً من أعلى الصفحة، أو اختر آخر تشغيل ناجح في صفحة Actions ثم نزّل ملف Miqas-signed من Artifacts وفك الضغط. افتح APK على أندرويد 10 أو أحدث. عند الانتقال من إصدار موقّع بشهادة مختلفة مثل 1.1.0، يلزم إزالة النسخة السابقة قبل التثبيت. احتفظ بنسخ من أي صور مهمة قبل الإزالة. لتنزيل الكود من هذا المستودع اختر فرع `google`.
 
 ## البناء
 
