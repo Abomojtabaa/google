@@ -23,7 +23,7 @@ unset ANDROID_KEYSTORE_BASE64
 alias_name="$(java ci/SelectKey.java "$store")"
 version="$("$tools/aapt2" dump badging "$unsigned" | sed -n "s/^package: .*versionName='\([^']*\)'.*/\1/p")"
 [[ "$version" =~ ^[0-9]+(\.[0-9]+){2}$ ]] || { echo 'Unexpected version name.' >&2; exit 1; }
-name="Miqas-$version"
+name="GPC-Store-Graphics-$version"
 
 "$tools/apksigner" sign --ks "$store" --ks-key-alias "$alias_name" \
     --ks-pass env:ANDROID_KEYSTORE_PASSWORD --key-pass env:ANDROID_KEY_PASSWORD \

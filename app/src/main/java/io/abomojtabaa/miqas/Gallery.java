@@ -27,7 +27,7 @@ public final class Gallery {
 
     @JavascriptInterface public boolean save(String name, String encoded) {
         if (completed.size() >= 8 || name == null || encoded == null ||
-                !name.matches("Miqas_[a-z]+_[0-9]{1,16}_[1-8][.](png|jpg)") ||
+                !name.matches("GPC-Store-Graphics_[a-z]+_[0-9]{1,16}_[1-8][.](png|jpg)") ||
                 encoded.length() > 10666668) return false;
         ContentResolver resolver = activity.getContentResolver();
         Uri entry = null;
@@ -39,7 +39,7 @@ public final class Gallery {
             BitmapFactory.decodeByteArray(bytes, 0, bytes.length, opts);
             if (!type.equals(opts.outMimeType) || opts.outWidth < 320 || opts.outHeight < 320
                     || opts.outWidth > 3840 || opts.outHeight > 3840 || bytes.length > 8000000) return false;
-            boolean icon = name.startsWith("Miqas_icon_");
+            boolean icon = name.startsWith("GPC-Store-Graphics_icon_");
             if (icon && (opts.outWidth != 512 || opts.outHeight != 512 || bytes.length > 1048576
                     || !"image/png".equals(type))) return false;
             if ("image/png".equals(type) && (bytes.length < 26 || bytes[24] != 8
@@ -48,7 +48,7 @@ public final class Gallery {
             ContentValues values = new ContentValues();
             values.put(Media.DISPLAY_NAME, name);
             values.put(Media.MIME_TYPE, type);
-            values.put(Media.RELATIVE_PATH, Environment.DIRECTORY_PICTURES + "/Miqas");
+            values.put(Media.RELATIVE_PATH, Environment.DIRECTORY_PICTURES + "/GPC Store Graphics");
             values.put(Media.IS_PENDING, 1);
             entry = resolver.insert(Media.EXTERNAL_CONTENT_URI, values);
             if (entry == null) return false;
@@ -74,7 +74,7 @@ public final class Gallery {
         boolean multi = completed.size() > 1;
         Intent share = new Intent(multi ? Intent.ACTION_SEND_MULTIPLE : Intent.ACTION_SEND);
         share.setType("image/*").addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
-        ClipData data = ClipData.newRawUri("Miqas", completed.get(0));
+        ClipData data = ClipData.newRawUri("GPC Store Graphics", completed.get(0));
         for (int i = 1; i < completed.size(); i++) data.addItem(new ClipData.Item(completed.get(i)));
         share.setClipData(data);
         if (multi) share.putParcelableArrayListExtra(Intent.EXTRA_STREAM, new ArrayList<>(completed));
