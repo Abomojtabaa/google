@@ -12,6 +12,16 @@ on:
       - '*.gradle'
       - 'gradle.properties'
   workflow_dispatch:
+    inputs:
+      output:
+        description: 'Select release packages'
+        type: choice
+        required: true
+        default: both
+        options:
+          - both
+          - apk
+          - aab
 
 permissions:
   contents: read
@@ -35,9 +45,20 @@ jobs:
             "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-35" "build-tools;35.0.0"
           fi
       - name: Test and build release packages
-        run: bash gradlew --no-daemon :app:testDebugUnitTest :app:assembleRelease :app:bundleRelease
+        env:
+          OUTPUT: ${{ inputs.output || 'both' }}
+        run: |
+          tasks=(:app:testDebugUnitTest)
+          case "$OUTPUT" in
+            apk) tasks+=(:app:assembleRelease);;
+            aab) tasks+=(:app:bundleRelease);;
+            both) tasks+=(:app:assembleRelease :app:bundleRelease);;
+            *) exit 1;;
+          esac
+          bash gradlew --no-daemon "${tasks[@]}"
       - name: Sign and verify APK and AAB
         env:
+          OUTPUT: ${{ inputs.output || 'both' }}
           ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
           ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
           ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
@@ -46,7 +67,7 @@ jobs:
       - name: Upload verified files
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
-          name: GPC-StoreFit-Image-Resizer-signed-${{ github.run_number }}
+          name: GPC-StoreFit-Image-Resizer-${{ inputs.output || 'both' }}-signed-${{ github.run_number }}
           path: |
             app/build/signed/*.apk
             app/build/signed/*.aab
