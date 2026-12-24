@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' blob: data:; font-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self'; base-uri 'none'; form-action 'none'">
+<title>مِقاس</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<input type="file" id="files" accept="image/*" multiple hidden>
+<main id="home">
+ <header><div class="brand"><svg viewBox="0 0 40 40" width="39" height="39"><rect width="40" height="40" rx="13" fill="#583ADF"/><path d="M15 9H9V15M25 31H31V25M9 25V31H15M25 9H31V15" fill="none" stroke="white" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M20 10Q21 19 30 20Q21 21 20 30Q19 21 10 20Q19 19 20 10" fill="#bcff91"/></svg>مِقاس</div>
+ <button id="guide" class="pill"><i data-i="book"></i>الدليل</button></header>
+ <section class="hero">
+  <div><h1>جهّز صور تطبيقك</h1><p>بالمقاسات المناسبة لمتجر<br><bdi>Google Play</bdi></p>
+   <button id="start"><i data-i="plus"></i>اختر الصور</button></div>
+  <img src="hero.svg" alt="">
+ </section>
+ <h2>صور المتجر</h2>
+ <div class="tiles">
+  <button data-pick="icon">
+   <svg viewBox="0 0 140 84" class="art" aria-hidden="true">
+    <rect x="34" y="6" width="72" height="72" rx="19" fill="#e9e3ff" stroke="#baaafa" stroke-dasharray="4 3"/>
+    <rect x="41" y="12" width="59" height="59" rx="16" fill="#613ce4"/>
+    <path d="M41 49L62 26Q70 17 77 26L99 52V57Q99 71 84 71H56Q41 71 41 56Z" fill="#8565ff"/>
+    <path d="M70 20Q72 40 91 42Q72 44 70 63Q68 44 49 42Q68 40 70 20" fill="#c7ff96"/>
+    <path d="M87 19Q88 25 94 26Q88 27 87 33Q86 27 80 26Q86 25 87 19" fill="#fff"/>
+   </svg>
+   <strong>أيقونة التطبيق</strong><bdi>512 × 512</bdi>
+  </button>
+  <button data-pick="feature">
+   <svg viewBox="0 0 140 84" class="art" aria-hidden="true">
+    <defs><clipPath id="box"><rect x="10" y="13" width="120" height="58" rx="9"/></clipPath></defs>
+    <g clip-path="url(#box)">
+    <rect width="140" height="84" fill="#ffccaa"/>
+    <circle cx="93" cy="33" r="13" fill="#fff6cb"/>
+    <path d="M8 46L36 28Q40 25 45 28L128 75H7" fill="#ff8f64"/>
+    <path d="M12 72L78 37Q82 35 86 37L142 68V80H10" fill="#f1614d"/>
+    <path d="M67 76L125 42L140 48V80" fill="#943f70"/>
+    <path d="M2 54Q26 37 55 56L85 77H7" fill="#653886"/>
+    <path d="M22 26H34M22 32H29" stroke="#fffcf2" stroke-width="3" stroke-linecap="round"/>
+    </g>
+   </svg>
+   <strong>الصورة الترويجية</strong><bdi>1024 × 500</bdi>
+  </button>
+ </div>
+ <h2>لقطات الشاشة</h2>
+ <section class="list" id="templates"></section>
+ <p class="privacy"><i data-i="lock"></i>تُعالَج الصور على جهازك فقط</p>
+</main>
+<main id="editor" hidden>
+ <header>
+  <button id="back" class="square" aria-label="رجوع"><i data-i="back"></i></button>
+  <h1>تجهيز الصور</h1>
+  <button id="reset" class="square" aria-label="إعادة ضبط الصورة"><i data-i="undo"></i></button>
+ </header>
+ <button class="target" id="target"><span id="targetIcon"></span><span><strong id="label"></strong><small id="desc" dir="ltr"></small></span><i data-i="down"></i></button>
+ <section class="stage" id="stage">
+  <canvas id="preview" aria-label="معاينة الصورة"></canvas>
+ </section>
+ <button class="original" id="original"></button>
+ <div class="strip"><button id="add" aria-label="إضافة صور"><i data-i="plus"></i></button><div id="thumbs"></div><button id="remove" class="square" aria-label="إزالة الصورة من المجموعة"><i data-i="trash"></i></button></div>
+ <div class="controls">
+  <div class="switch"><button id="fit"><i data-i="fit"></i>احتواء كامل</button><button id="crop"><i data-i="crop"></i>قصّ وملء</button></div>
+  <div id="zoomRow" class="row"><label for="zoom">التكبير</label><input type="range" dir="ltr" id="zoom" min="1" max="3" step=".01" value="1"><bdi id="percent"></bdi></div>
+  <div class="row" id="colors"><span>الخلفية</span><div id="swatches"></div>
+    <label class="wheel" aria-label="لون مخصص"><input type="color" id="custom" aria-label="لون مخصص"></label>
+  </div>
+  <div class="row"><label for="format">صيغة الحفظ</label><select id="format" dir="ltr"><option value="auto">PNG / JPG · تلقائي</option><option value="png">PNG · 24 bit</option><option value="jpg">JPG</option><option value="icon">PNG · 32 bit</option></select></div>
+  <button id="batch" class="batch" hidden>تطبيق هذه الإعدادات على الكل</button>
+  <p class="note" id="note"></p>
+  <p id="tip"></p>
+ </div>
+ <footer><button class="primary" id="save"><i data-i="save"></i><span id="saveText"></span></button></footer>
+</main>
+<div id="shade" hidden><section role="dialog" aria-modal="true" aria-labelledby="title" id="sheet">
+ <div class="sheetHead"><h2 id="title"></h2><button id="close" class="square" aria-label="إغلاق"><i data-i="x"></i></button></div>
+ <div id="content"></div>
+</section></div>
+<div id="loading" hidden role="status"><div class="spinner"></div><span id="progress"></span></div>
+<div id="toast" role="status" hidden></div>
+<script src="engine.js"></script><script src="app.js"></script>
+</body></html>
