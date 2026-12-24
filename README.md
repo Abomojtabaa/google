@@ -1,17 +1,17 @@
-# GPC Store Graphics
+# GPC StoreFit:Image Resizer
 
-[تنزيل GPC Store Graphics 1.1.2 لأندرويد](https://github.com/Abomojtabaa/google/raw/refs/heads/google/downloads/GPC-Store-Graphics-1.1.2.apk) · [بصمات التنزيل](downloads/SHA256SUMS)
+[تنزيل الإصدار السابق GPC Store Graphics 1.1.2 لأندرويد](https://github.com/Abomojtabaa/google/raw/refs/heads/google/downloads/GPC-Store-Graphics-1.1.2.apk) · [بصمات التنزيل](downloads/SHA256SUMS)
 
 [النسخ الموقّعة من GitHub Actions](https://github.com/Abomojtabaa/google/actions/workflows/sign-android.yml?query=branch%3Agoogle)
 
 [أرشيف 1.1.0 بالتوقيع السابق](https://github.com/Abomojtabaa/google/raw/refs/heads/google/downloads/Miqas-1.1.0.apk)
 
 <p align="center">
-  <img width="250" alt="قوالب GPC Store Graphics" src="docs/home.png">
+  <img width="250" alt="قوالب التطبيق (الإصدار السابق)" src="docs/home.png">
   <img width="250" alt="تحرير لقطة" src="docs/editor.png">
 </p>
 
-تطبيق أندرويد بواجهة عربية لتجهيز صور صفحة التطبيق في Google Play. يعمل محليًا دون إذن الإنترنت أو الوصول الشامل إلى مكتبة الصور. افتح الصور من منتقي النظام، ثم احفظ نسخًا جديدة في `Pictures/GPC Store Graphics`. تبقى الصور المحفوظة قبل التحديث في `Pictures/Miqas`.
+تطبيق أندرويد بواجهة عربية لتجهيز صور صفحة التطبيق في Google Play. يعمل محليًا دون إذن الإنترنت أو الوصول الشامل إلى مكتبة الصور. افتح الصور من منتقي النظام، ثم احفظ نسخًا جديدة في `Pictures/GPC StoreFit`. تبقى الصور المحفوظة قبل التحديث في `Pictures/GPC Store Graphics` أو `Pictures/Miqas`.
 
 ## الاستخدام
 
@@ -43,7 +43,7 @@
 
 ## التثبيت
 
-نزّل APK مباشرةً من أعلى الصفحة، أو اختر آخر تشغيل ناجح في صفحة Actions ثم نزّل ملف GPC-Store-Graphics-signed من Artifacts وفك الضغط. افتح APK على أندرويد 10 أو أحدث. يمكن تثبيت الإصدار 1.1.2 فوق 1.1.1 مباشرة. عند الانتقال من إصدار موقّع بشهادة مختلفة مثل 1.1.0، يلزم إزالة النسخة السابقة قبل التثبيت. احتفظ بنسخ من أي صور مهمة قبل الإزالة. لتنزيل الكود من هذا المستودع اختر فرع `google`.
+نزّل APK مباشرةً من أعلى الصفحة، أو اختر آخر تشغيل ناجح في صفحة Actions ثم نزّل ملف GPC-StoreFit-Image-Resizer-signed من Artifacts وفك الضغط. افتح APK على أندرويد 10 أو أحدث. يمكن تثبيت الإصدار 1.1.2 فوق 1.1.1 مباشرة. عند الانتقال من إصدار موقّع بشهادة مختلفة مثل 1.1.0، يلزم إزالة النسخة السابقة قبل التثبيت. احتفظ بنسخ من أي صور مهمة قبل الإزالة. لتنزيل الكود من هذا المستودع اختر فرع `google`.
 
 ## البناء
 
@@ -84,4 +84,4 @@ python -m playwright install chromium
 python tests/check.py
 ```
 
-الخط المضمّن Readex Pro خاضع لرخصة SIL Open Font License الموجودة في `app/src/main/assets/OFL.txt`. GPC Store Graphics أداة مستقلة لا تتبع Google.
+الخط المضمّن Readex Pro خاضع لرخصة SIL Open Font License الموجودة في `app/src/main/assets/OFL.txt`. GPC StoreFit:Image Resizer أداة مستقلة لا تتبع Google.
