@@ -31,6 +31,7 @@ public class MainActivity extends Activity {
         }
         web = new WebView(this);
         web.setBackgroundColor(Color.rgb(247,247,252));
+        applyAppearance();
         root.addView(web);
         setContentView(root);
         WebSettings settings = web.getSettings();
@@ -75,7 +76,7 @@ public class MainActivity extends Activity {
                 } catch (ActivityNotFoundException e) {
                     pending.onReceiveValue(null);
                     pending = null;
-                    Toast.makeText(MainActivity.this, "تعذّر فتح منتقي الصور", Toast.LENGTH_LONG).show();
+                    Toast.makeText(MainActivity.this, getSharedPreferences("appearance", 0).getBoolean("arabic", false) ? "تعذّر فتح منتقي الصور" : "Could not open image picker", Toast.LENGTH_LONG).show();
                 }
                 return true;
             }
@@ -86,6 +87,18 @@ public class MainActivity extends Activity {
                     android.window.OnBackInvokedDispatcher.PRIORITY_DEFAULT, this::handleBack);
         }
         web.loadUrl(ORIGIN+"index.html");
+    }
+
+    void reloadPage() { if (web != null) web.loadUrl(ORIGIN+"index.html"); }
+    void applyAppearance() {
+        boolean dark = getSharedPreferences("appearance", 0).getBoolean("dark", false);
+        int color = dark ? Color.rgb(23,21,34) : Color.rgb(247,247,252);
+        getWindow().setStatusBarColor(color);
+        getWindow().setNavigationBarColor(color);
+        int flags = getWindow().getDecorView().getSystemUiVisibility();
+        int mask = android.view.View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR | android.view.View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR;
+        getWindow().getDecorView().setSystemUiVisibility(dark ? flags & ~mask : flags | mask);
+        if (web != null) web.setBackgroundColor(color);
     }
 
     @Override protected void onActivityResult(int code, int result, Intent data) {

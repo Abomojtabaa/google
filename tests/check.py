@@ -64,6 +64,13 @@ def run(page):
     page.click('#content .batch')
     assert 'سياسة الخصوصية' in page.inner_text('#content')
     page.click('#close')
+    page.click('#settings')
+    page.select_option('#languageChoice', 'ar')
+    page.wait_for_function("document.documentElement.lang === 'ar'")
+    assert page.locator('html').get_attribute('dir') == 'rtl'
+    page.click('#settings')
+    page.select_option('#languageChoice', 'en')
+    page.wait_for_function("document.documentElement.lang === 'en'")
     page.click('#guide')
     page.click('#close')
     icon = fixture(Image.new('RGBA', (390, 390), (25, 95, 62, 188)))

@@ -23,6 +23,15 @@ public final class Gallery {
 
     Gallery(Activity activity) { this.activity = activity; }
 
+    @JavascriptInterface public void setPreferences(String language, String theme) {
+        activity.getSharedPreferences("appearance", 0).edit()
+            .putBoolean("arabic", "ar".equals(language)).putBoolean("dark", "dark".equals(theme)).apply();
+        if (activity instanceof MainActivity) activity.runOnUiThread(() -> ((MainActivity)activity).applyAppearance());
+    }
+    @JavascriptInterface public void reloadPage() {
+        if (activity instanceof MainActivity) activity.runOnUiThread(() -> ((MainActivity)activity).reloadPage());
+    }
+    private boolean arabic() { return activity.getSharedPreferences("appearance", 0).getBoolean("arabic", false); }
     @JavascriptInterface public void beginBatch() { completed.clear(); }
 
     @JavascriptInterface public boolean save(String name, String encoded) {
@@ -88,9 +97,9 @@ public final class Gallery {
         activity.runOnUiThread(() -> {
             if (activity.isFinishing() || activity.isDestroyed()) return;
             try {
-                activity.startActivity(Intent.createChooser(share, "مشاركة الصور"));
+                activity.startActivity(Intent.createChooser(share, arabic() ? "مشاركة الصور" : "Share images"));
             } catch (RuntimeException e) {
-                Toast.makeText(activity, "تعذّرت المشاركة. الصور محفوظة في المعرض.", Toast.LENGTH_LONG).show();
+                Toast.makeText(activity, arabic() ? "تعذّرت المشاركة. الصور محفوظة في المعرض." : "Sharing failed. Images remain saved in the gallery.", Toast.LENGTH_LONG).show();
             }
         });
     }

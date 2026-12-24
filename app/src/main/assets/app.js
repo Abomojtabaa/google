@@ -349,7 +349,7 @@ function showSettings(){
  const ar=language==='ar';
  sheet(ar?'الإعدادات':'Settings','<div data-no-translate><div class="row"><label for="languageChoice">'+(ar?'اللغة':'Language')+'</label><select id="languageChoice"><option value="en">English</option><option value="ar">العربية</option></select></div><div class="row"><label for="themeChoice">'+(ar?'المظهر':'Appearance')+'</label><select id="themeChoice"><option value="light">'+(ar?'فاتح':'Light')+'</option><option value="dark">'+(ar?'داكن':'Dark')+'</option></select></div></div>');
  $('languageChoice').value=language;$('themeChoice').value=theme;
- $('languageChoice').onchange=()=>{preference('language',$('languageChoice').value);location.reload();};
+ $('languageChoice').onchange=()=>{preference('language',$('languageChoice').value);if(window.Gallery && Gallery.reloadPage)Gallery.reloadPage();else location.reload();};
  $('themeChoice').onchange=()=>applyTheme($('themeChoice').value);
  button(ar?'سياسة الخصوصية':'Privacy policy',()=>showPolicy(),$('content')).className='batch';
 }

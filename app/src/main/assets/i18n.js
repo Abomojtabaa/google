@@ -4,13 +4,14 @@ let language='en', theme='light';
 try {language=localStorage.getItem('language')==='ar'?'ar':'en';theme=localStorage.getItem('theme')==='dark'?'dark':'light';}catch(e){}
 function tr(text){if(language==='ar')return text;for(const [ar,en] of translations)text=text.split(ar).join(en);return text;}
 function localize(root){
- if(root.nodeType===3){const v=tr(root.data);if(v!==root.data)root.data=v;return;}
+ if(root.nodeType===3){if(root.parentElement?.closest('[data-no-translate]'))return;const v=tr(root.data);if(v!==root.data)root.data=v;return;}
  if(root.nodeType!==1)return;
- if(root.matches('[data-no-translate],script,style'))return;
+ if(root.closest('[data-no-translate],script,style'))return;
  for(const key of ['aria-label','alt','title'])if(root.hasAttribute(key)){const v=root.getAttribute(key),t=tr(v);if(v!==t)root.setAttribute(key,t);}
  for(const child of root.childNodes)localize(child);
 }
 document.documentElement.lang=language;document.documentElement.dir=language==='ar'?'rtl':'ltr';document.documentElement.dataset.theme=theme;
 function preference(key,value){try{localStorage.setItem(key,value);}catch(e){}}
-function applyTheme(value){theme=value;document.documentElement.dataset.theme=value;preference('theme',value);}
-function startLocalization(){localize(document.body);new MutationObserver(records=>{for(const r of records){if(r.type==='childList')for(const n of r.addedNodes)localize(n);else localize(r.target);}}).observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:['aria-label','alt','title']});}
+function syncNative(){if(window.Gallery && Gallery.setPreferences)Gallery.setPreferences(language,theme);}
+function applyTheme(value){theme=value;document.documentElement.dataset.theme=value;preference('theme',value);syncNative();}
+function startLocalization(){syncNative();localize(document.body);new MutationObserver(records=>{for(const r of records){if(r.type==='childList')for(const n of r.addedNodes)localize(n);else localize(r.target);}}).observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:['aria-label','alt','title']});}
