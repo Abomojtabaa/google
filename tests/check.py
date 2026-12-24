@@ -30,7 +30,7 @@ def save(page):
     page.evaluate("saved=[]")
     page.click('#save')
     page.wait_for_selector('#sheet')
-    assert page.inner_text('#title') == 'تم الحفظ', page.inner_text('#content')
+    assert page.inner_text('#title') == 'Saved', page.inner_text('#content')
     results = []
     for name, encoded in page.evaluate("saved"):
         assert name.startswith('GPC-StoreFit-Image-Resizer_')
@@ -54,6 +54,16 @@ def run(page):
     page.evaluate('document.fonts.ready')
     assert page.title() == 'GPC StoreFit:Image Resizer'
     assert page.locator('.wordmark').text_content() == 'GPC StoreFit:Image Resizer'
+    assert page.locator('html').get_attribute('lang') == 'en'
+    page.click('#settings')
+    page.select_option('#themeChoice', 'dark')
+    assert page.locator('html').get_attribute('data-theme') == 'dark'
+    page.select_option('#themeChoice', 'light')
+    page.click('#content .batch')
+    assert 'Privacy policy' in page.inner_text('#content')
+    page.click('#content .batch')
+    assert 'سياسة الخصوصية' in page.inner_text('#content')
+    page.click('#close')
     page.click('#guide')
     page.click('#close')
     icon = fixture(Image.new('RGBA', (390, 390), (25, 95, 62, 188)))
@@ -135,7 +145,7 @@ def run(page):
     page.evaluate('Gallery.save=()=>false')
     page.click('#save')
     page.wait_for_selector('#sheet')
-    assert page.inner_text('#title') == 'نتيجة الحفظ'
+    assert page.inner_text('#title') == 'Save results'
     assert page.locator('.file').count() == 0
     page.click('#close')
     page.click('#back')

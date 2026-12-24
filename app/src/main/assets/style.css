@@ -112,3 +112,20 @@ footer{position:sticky;bottom:0;padding:12px 0 15px;background:linear-gradient(t
 .fields input{display:block;margin:6px 0;width:100%;border:1px solid #cdcae6;border-radius:12px;background:#faf9ff;color:var(--ink);font-size:16px;padding:10px}
 .share{margin-top:15px;min-height:46px}
 @media(max-width:350px){.original{font-size:10px}}
+
+.headerActions{display:flex;gap:6px;align-items:center}.headerActions .pill{padding:8px;font-size:12px}.headerActions .square{font-size:22px}
+html[dir=ltr] .hero img{left:auto;right:1%}html[dir=ltr] .hero>div{max-width:65%}
+html[dir=ltr] .list button,html[dir=ltr] .target,html[dir=ltr] .list small,html[dir=ltr] .target small,html[dir=ltr] #content .option{text-align:left}
+html[dir=ltr] .list button>i,html[dir=ltr] .target>i,html[dir=ltr] #swatches{margin-right:0;margin-left:auto}
+html[dir=ltr] .list button>i,html[dir=ltr] #back i{transform:scaleX(-1)}
+html[dir=ltr] .wordmark{align-items:flex-start}
+:root[data-theme=dark]{color-scheme:dark;--ink:#f0edf9;--muted:#bcb7d1;--line:#39364b;--purple:#b3a1ff;--paper:#171522}
+[data-theme=dark] .pill,[data-theme=dark] .square,[data-theme=dark] .tiles button,[data-theme=dark] .list,[data-theme=dark] .target,[data-theme=dark] .controls,[data-theme=dark] #add,[data-theme=dark] #sheet,[data-theme=dark] #thumbs button[aria-pressed=true]{background:#252235}
+[data-theme=dark] .switch,[data-theme=dark] .batch,[data-theme=dark] select,[data-theme=dark] .fields input{background:#343047;color:var(--ink)}
+[data-theme=dark] .switch button{color:var(--muted)}[data-theme=dark] .switch button[aria-pressed=true]{background:#49405f;color:var(--purple)}
+[data-theme=dark] #content p,[data-theme=dark] #content details{color:var(--muted)}
+[data-theme=dark] .primary{background:#7050e8;color:white}
+[data-theme=dark] .stage{background-color:#302c40;background-image:radial-gradient(#514a65 1px,transparent 1px)}
+[data-theme=dark] .note{background:#48351f;color:#ffdb9f}
+[data-theme=dark] #toast{background:#eee9ff;color:#211d38}
+@media(max-width:365px){.headerActions .pill i{display:none}.brand{font-size:16px}.brand svg{width:32px}.headerActions .square{width:34px}}

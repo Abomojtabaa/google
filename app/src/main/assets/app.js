@@ -335,3 +335,24 @@ $('save').onclick=async()=>{
   if(saved.length)button('تجهيز صور جديدة',clearAll,$('content')).className='primary';
   button('العودة إلى المحرّر',dismiss,$('content')).className=saved.length?'secondary':'primary';
 };
+
+const policy={
+ en:'<h3>Privacy policy</h3><p>GPC StoreFit:Image Resizer processes selected images locally on your device. It does not collect, transmit or sell personal data or images, and does not use advertising, analytics or tracking SDKs.</p><h3>Image access and storage</h3><p>Android’s system picker grants access only to images you select. Originals are not modified. Exported copies are saved in Pictures/GPC StoreFit using Android MediaStore. Temporary editing data stays in memory during the session. Language and theme preferences are stored locally.</p><h3>Sharing and deletion</h3><p>Sharing is optional and initiated by you through Android’s share menu. The receiving app handles shared data under its own policy. Delete exported images using your gallery or file manager; clearing app data or uninstalling removes app preferences, but exported images may remain.</p><h3>Internet and independence</h3><p>The app does not request internet permission or upload images to Google Play. It is independent and not affiliated with Google. For privacy questions, contact the developer through the app’s store listing or repository.</p>',
+ ar:'<h3>سياسة الخصوصية</h3><p>يعالج تطبيق GPC StoreFit:Image Resizer الصور المختارة محلياً على جهازك. لا يجمع أو يرسل أو يبيع البيانات الشخصية أو الصور، ولا يستخدم أدوات الإعلانات أو التحليلات أو التتبع.</p><h3>الوصول إلى الصور والتخزين</h3><p>يمنح منتقي أندرويد الوصول إلى الصور التي تختارها فقط. لا تُعدّل الصور الأصلية. تُحفظ النسخ المصدّرة في Pictures/GPC StoreFit عبر MediaStore. تبقى بيانات التحرير المؤقتة في الذاكرة أثناء الجلسة. تُحفظ تفضيلات اللغة والمظهر محلياً.</p><h3>المشاركة والحذف</h3><p>المشاركة اختيارية وتبدأ بطلبك عبر قائمة مشاركة أندرويد. يخضع التعامل مع البيانات المشتركة لسياسة التطبيق المستلم. يمكنك حذف الصور المصدّرة من المعرض أو مدير الملفات. يؤدي مسح بيانات التطبيق أو إزالته إلى حذف تفضيلاته، وقد تبقى الصور المصدّرة.</p><h3>الإنترنت والاستقلالية</h3><p>لا يطلب التطبيق إذن الإنترنت ولا يرفع الصور إلى Google Play. التطبيق مستقل ولا يتبع Google. للاستفسارات المتعلقة بالخصوصية تواصل مع المطور عبر صفحة التطبيق في المتجر أو المستودع.</p>'
+};
+function showPolicy(lang=language){
+ sheet(lang==='ar'?'سياسة الخصوصية':'Privacy policy','<div data-no-translate dir="'+(lang==='ar'?'rtl':'ltr')+'">'+policy[lang]+'</div>');
+ button('English / العربية',()=>showPolicy(lang==='ar'?'en':'ar'),$('content')).className='batch';
+ button(language==='ar'?'الإعدادات':'Settings',showSettings,$('content')).className='secondary';
+}
+function showSettings(){
+ const ar=language==='ar';
+ sheet(ar?'الإعدادات':'Settings','<div data-no-translate><div class="row"><label for="languageChoice">'+(ar?'اللغة':'Language')+'</label><select id="languageChoice"><option value="en">English</option><option value="ar">العربية</option></select></div><div class="row"><label for="themeChoice">'+(ar?'المظهر':'Appearance')+'</label><select id="themeChoice"><option value="light">'+(ar?'فاتح':'Light')+'</option><option value="dark">'+(ar?'داكن':'Dark')+'</option></select></div></div>');
+ $('languageChoice').value=language;$('themeChoice').value=theme;
+ $('languageChoice').onchange=()=>{preference('language',$('languageChoice').value);location.reload();};
+ $('themeChoice').onchange=()=>applyTheme($('themeChoice').value);
+ button(ar?'سياسة الخصوصية':'Privacy policy',()=>showPolicy(),$('content')).className='batch';
+}
+$('settings').onclick=showSettings;
+$('settings').setAttribute('aria-label',language==='ar'?'الإعدادات':'Settings');
+startLocalization();

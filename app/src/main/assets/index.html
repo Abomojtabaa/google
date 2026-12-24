@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ar" dir="rtl">
+<html lang="en" dir="ltr">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -11,7 +11,7 @@
 <input type="file" id="files" accept="image/*" multiple hidden>
 <main id="home">
  <header><div class="brand"><svg viewBox="0 0 40 40" width="39" height="39"><rect width="40" height="40" rx="13" fill="#583ADF"/><path d="M15 9H9V15M25 31H31V25M9 25V31H15M25 9H31V15" fill="none" stroke="white" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M20 10Q21 19 30 20Q21 21 20 30Q19 21 10 20Q19 19 20 10" fill="#bcff91"/></svg><span class="wordmark" dir="ltr" lang="en">GPC StoreFit:<small>Image Resizer</small></span></div>
- <button id="guide" class="pill"><i data-i="book"></i>الدليل</button></header>
+ <div class="headerActions"><button id="settings" class="square" aria-label="Settings">⚙</button><button id="guide" class="pill"><i data-i="book"></i>الدليل</button></div></header>
  <section class="hero">
   <div><h1>جهّز صور تطبيقك</h1><p>بالمقاسات المناسبة لمتجر<br><bdi>Google Play</bdi></p>
    <button id="start"><i data-i="plus"></i>اختر الصور</button></div>
@@ -80,5 +80,5 @@
 </section></div>
 <div id="loading" hidden role="status"><div class="spinner"></div><span id="progress"></span></div>
 <div id="toast" role="status" hidden></div>
-<script src="engine.js"></script><script src="app.js"></script>
+<script src="i18n.js"></script><script src="engine.js"></script><script src="app.js"></script>
 </body></html>

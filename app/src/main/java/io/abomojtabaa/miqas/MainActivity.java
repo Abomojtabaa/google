@@ -35,6 +35,7 @@ public class MainActivity extends Activity {
         setContentView(root);
         WebSettings settings = web.getSettings();
         settings.setJavaScriptEnabled(true);
+        settings.setDomStorageEnabled(true);
         settings.setAllowFileAccess(false);
         settings.setBlockNetworkLoads(true);
         settings.setSupportMultipleWindows(false);
