@@ -1,4 +1,4 @@
 pluginManagement { repositories { google(); mavenCentral(); gradlePluginPortal() } }
 dependencyResolutionManagement { repositories { google(); mavenCentral() } }
-rootProject.name = 'GPC Store Graphics'
+rootProject.name = 'GPC StoreFit Image Resizer'
 include ':app'

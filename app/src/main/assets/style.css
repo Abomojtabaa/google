@@ -16,7 +16,7 @@ h2{margin:23px 0 11px}
 header,.row,.sheetHead,.strip{display:flex;align-items:center;justify-content:space-between}
 header{height:80px}
 .brand,.privacy{display:flex;align-items:center;gap:10px}
-.brand{font-weight:700;font-size:24px}
+.brand{font-weight:700;font-size:clamp(17px,5.3vw,22px)}
 .wordmark{display:flex;flex-direction:column;align-items:flex-end;line-height:1.15;gap:3px}
 .wordmark small{font-size:13px;line-height:1.4;font-weight:550;white-space:nowrap}
 .pill,.square,.tiles button,.list,.target,.controls,#add{background:white;border:1px solid var(--line);box-shadow:0 3px 8px #2b225005}

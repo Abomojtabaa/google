@@ -46,7 +46,7 @@ jobs:
       - name: Upload verified files
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
-          name: GPC-Store-Graphics-signed-${{ github.run_number }}
+          name: GPC-StoreFit-Image-Resizer-signed-${{ github.run_number }}
           path: |
             app/build/signed/*.apk
             app/build/signed/*.aab

@@ -84,8 +84,8 @@ $('guide').onclick=()=>{
   '<h3>المقاسات والصيغ</h3><p>الأيقونة والصورة الترويجية وبانر التلفزيون لها أبعاد محددة. مقاسات اللقطات هنا خيارات مناسبة ضمن نطاقات المتجر. يُقبل للهاتف ضلع بين 320 و3840 بكسل، على ألّا يتجاوز الأطول 2.3 ضعف الأقصر.</p>'+
   '<p>يحفظ الوضع التلقائي صورًا دون شفافية بصيغة PNG ‏24 بت، أو JPEG عند تجاوز 8 ميغابايت أو غياب دعم PNG. راجع النتيجة قبل الرفع. قد يخفي القص جزءًا من الواجهة.</p>'+
   Object.values(presets).map(p=>'<details><summary>'+p[0]+'</summary>'+p[5]+'</details>').join('')+
-  '<h3>خصوصيتك</h3><p>تُحفَظ النسخ الجديدة في مجلد <bdi>Pictures/GPC Store Graphics</bdi> دون تغيير الأصل أو رفع الصور إلى الإنترنت.</p>'+
-  '<p><bdi>GPC Store Graphics</bdi> أداة مستقلة لا تتبع Google. راجع متطلبات المحتوى والنشر في مركز مساعدة Google Play Console، المقالة 9866151. مطابقة الأبعاد وحدها لا تضمن القبول.</p>');
+  '<h3>خصوصيتك</h3><p>تُحفَظ النسخ الجديدة في مجلد <bdi>Pictures/GPC StoreFit</bdi> دون تغيير الأصل أو رفع الصور إلى الإنترنت.</p>'+
+  '<p><bdi>GPC StoreFit:Image Resizer</bdi> أداة مستقلة لا تتبع Google. راجع متطلبات المحتوى والنشر في مركز مساعدة Google Play Console، المقالة 9866151. مطابقة الأبعاد وحدها لا تضمن القبول.</p>');
 };
 function pick(type) {
   if(items.length>=8) return toast('يمكن تجهيز 8 صور في الدفعة الواحدة.');
@@ -319,7 +319,7 @@ $('save').onclick=async()=>{
     try {
       const a=items[i];
       const b=await exportImage(a,await decode(a.url));
-      const name='GPC-Store-Graphics_'+a.type+'_'+stamp+'_'+(i+1)+(b.type==='image/png'?'.png':'.jpg');
+      const name='GPC-StoreFit-Image-Resizer_'+a.type+'_'+stamp+'_'+(i+1)+(b.type==='image/png'?'.png':'.jpg');
       if(!window.Gallery || !Gallery.save(name,await asBase64(b))) throw new Error('تعذّر الحفظ. تحقق من المساحة المتاحة.');
       saved.push({name,size:b.size});
     } catch(e) {
@@ -327,7 +327,7 @@ $('save').onclick=async()=>{
     }
   }
   loading();
-  sheet(errors.length?'نتيجة الحفظ':'تم الحفظ', (saved.length?'<div class="done">'+icon('check')+'</div><p class="result">الصور المحفوظة في المعرض: '+saved.length+'<br><bdi>Pictures/GPC Store Graphics</bdi></p>':'')+
+  sheet(errors.length?'نتيجة الحفظ':'تم الحفظ', (saved.length?'<div class="done">'+icon('check')+'</div><p class="result">الصور المحفوظة في المعرض: '+saved.length+'<br><bdi>Pictures/GPC StoreFit</bdi></p>':'')+
     saved.map(f=>'<div class="file"><span>'+f.name+'</span><small>'+fileSize(f.size)+'</small></div>').join('')+
     errors.map(e=>'<p>'+e+'</p>').join(''));
   if(saved.length && window.Gallery && Gallery.share)

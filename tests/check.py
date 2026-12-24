@@ -33,7 +33,7 @@ def save(page):
     assert page.inner_text('#title') == 'تم الحفظ', page.inner_text('#content')
     results = []
     for name, encoded in page.evaluate("saved"):
-        assert name.startswith('GPC-Store-Graphics_')
+        assert name.startswith('GPC-StoreFit-Image-Resizer_')
         data = base64.b64decode(encoded)
         image = Image.open(BytesIO(data))
         image.load()
@@ -52,8 +52,8 @@ def run(page):
     page.add_init_script("window.saved=[];window.Gallery={beginBatch(){saved=[];},save(n,b){saved.push([n,b]);return true;},share(){window.shared=saved.length;}}")
     page.goto(ORIGIN+'index.html')
     page.evaluate('document.fonts.ready')
-    assert page.title() == 'GPC Store Graphics'
-    assert ' '.join(page.locator('.wordmark').inner_text().split()) == 'GPC Store Graphics'
+    assert page.title() == 'GPC StoreFit:Image Resizer'
+    assert page.locator('.wordmark').text_content() == 'GPC StoreFit:Image Resizer'
     page.click('#guide')
     page.click('#close')
     icon = fixture(Image.new('RGBA', (390, 390), (25, 95, 62, 188)))

@@ -50,15 +50,15 @@ public class GalleryTest {
         resolver.registerOutputStream(first, output);
         resolver.registerOutputStream(ContentUris.withAppendedId(Media.EXTERNAL_CONTENT_URI, 2), new ByteArrayOutputStream());
         String icon = image(512, "png");
-        assertTrue(gallery.save("GPC-Store-Graphics_icon_123_1.png", icon));
+        assertTrue(gallery.save("GPC-StoreFit-Image-Resizer_icon_123_1.png", icon));
         assertArrayEquals(Base64.decode(icon, Base64.DEFAULT), output.toByteArray());
         ContentValues inserted = resolver.getInsertStatements().get(0).getContentValues();
-        assertEquals("Pictures/GPC Store Graphics", inserted.getAsString(Media.RELATIVE_PATH));
+        assertEquals("Pictures/GPC StoreFit", inserted.getAsString(Media.RELATIVE_PATH));
         assertEquals("image/png", inserted.getAsString(Media.MIME_TYPE));
         assertEquals("1", inserted.getAsString(Media.IS_PENDING));
         assertEquals("0", resolver.getUpdateStatements().get(0).getContentValues().getAsString(Media.IS_PENDING));
         assertEquals(Intent.ACTION_SEND, gallery.shareIntent().getAction());
-        assertTrue(gallery.save("GPC-Store-Graphics_phone_123_2.jpg", image(600,"jpg")));
+        assertTrue(gallery.save("GPC-StoreFit-Image-Resizer_phone_123_2.jpg", image(600,"jpg")));
         Intent share = gallery.shareIntent();
         assertEquals(Intent.ACTION_SEND_MULTIPLE, share.getAction());
         assertEquals(2, share.getClipData().getItemCount());
@@ -72,7 +72,7 @@ public class GalleryTest {
         resolver.registerOutputStream(first, new OutputStream() {
             @Override public void write(int b) throws IOException { throw new IOException("no space"); }
         });
-        assertFalse(gallery.save("GPC-Store-Graphics_phone_123_1.jpg", image(600,"jpg")));
+        assertFalse(gallery.save("GPC-StoreFit-Image-Resizer_phone_123_1.jpg", image(600,"jpg")));
         assertTrue(resolver.getDeletedUris().contains(first));
         assertTrue(resolver.getUpdateStatements().isEmpty());
         assertNull(gallery.shareIntent());
@@ -81,10 +81,10 @@ public class GalleryTest {
     @Test public void invalidImagesAreNotInserted() throws Exception {
         String transparent = image(512,"png");
         assertFalse(gallery.save("../test.png",transparent));
-        assertFalse(gallery.save("GPC-Store-Graphics_phone_123_1.png",transparent));
-        assertFalse(gallery.save("GPC-Store-Graphics_icon_123_1.png",image(511,"png")));
-        assertFalse(gallery.save("GPC-Store-Graphics_icon_123_1.png",image(512,"jpg")));
-        assertFalse(gallery.save("GPC-Store-Graphics_icon_123_1.png","broken"));
+        assertFalse(gallery.save("GPC-StoreFit-Image-Resizer_phone_123_1.png",transparent));
+        assertFalse(gallery.save("GPC-StoreFit-Image-Resizer_icon_123_1.png",image(511,"png")));
+        assertFalse(gallery.save("GPC-StoreFit-Image-Resizer_icon_123_1.png",image(512,"jpg")));
+        assertFalse(gallery.save("GPC-StoreFit-Image-Resizer_icon_123_1.png","broken"));
         assertTrue(resolver.getInsertStatements().isEmpty());
     }
 }
