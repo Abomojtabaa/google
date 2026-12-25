@@ -1,0 +1,66 @@
+name: Signed Android release
+
+on:
+  workflow_dispatch:
+    inputs:
+      output:
+        description: 'Select release packages'
+        type: choice
+        required: true
+        default: both
+        options:
+          - both
+          - apk
+          - aab
+
+permissions:
+  contents: read
+
+jobs:
+  release:
+    if: github.ref == 'refs/heads/google'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Prepare Android SDK
+        run: |
+          if [[ ! -f "$ANDROID_HOME/platforms/android-36/android.jar" || ! -x "$ANDROID_HOME/build-tools/35.0.0/apksigner" ]]; then
+            "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-36" "build-tools;35.0.0"
+          fi
+      - name: Test and build release packages
+        env:
+          OUTPUT: ${{ inputs.output || 'both' }}
+        run: |
+          tasks=(:app:testDebugUnitTest)
+          case "$OUTPUT" in
+            apk) tasks+=(:app:assembleRelease);;
+            aab) tasks+=(:app:bundleRelease);;
+            both) tasks+=(:app:assembleRelease :app:bundleRelease);;
+            *) exit 1;;
+          esac
+          bash gradlew --no-daemon "${tasks[@]}"
+      - name: Sign and verify APK and AAB
+        env:
+          OUTPUT: ${{ inputs.output || 'both' }}
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+        run: bash ci/sign-release.sh
+      - name: Upload verified files
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: GPC-StoreFit-Image-Resizer-${{ inputs.output || 'both' }}-signed-${{ github.run_number }}
+          path: |
+            app/build/signed/*.apk
+            app/build/signed/*.aab
+            app/build/signed/SHA256SUMS
+          if-no-files-found: error
+          retention-days: 30
