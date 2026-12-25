@@ -8,8 +8,8 @@ android {
         applicationId 'io.abomojtabaa.miqas'
         minSdk 29
         targetSdk 36
-        versionCode 7
-        versionName '1.1.5'
+        versionCode 8
+        versionName '8.0.1'
     }
     compileOptions {
         sourceCompatibility JavaVersion.VERSION_17
