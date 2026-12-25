@@ -383,3 +383,5 @@ studioButton($('editor'),'Export ZIP','تصدير ZIP',async()=>{if(busy)return;
 
 studioButton($('home'),'Create icon from scratch','تصميم أيقونة من الصفر',()=>blankDesign('icon'));
 studioButton($('home'),'Create feature graphic','تصميم صورة ترويجية من الصفر',()=>blankDesign('feature'));
+
+if(window.VideoStudio)studioButton($('home'),'Video design studio','استوديو تصميم الفيديو',()=>{if(!busy)VideoStudio.open();});
