@@ -119,12 +119,12 @@ $('files').onchange=async e=>{
   const selected=files.slice(0,8-start);
   for (const file of selected) {
     loading('تجهيز المعاينة…');
-    const url=URL.createObjectURL(file);
+    let url=URL.createObjectURL(file);
     try {
-      if(!/^image\//.test(file.type) || /svg/.test(file.type) || file.size>50*1024*1024) throw Error();
+      if(/svg/i.test(file.type)) throw Error();
       const img=await decode(url);
-      const w=img.naturalWidth,h=img.naturalHeight;
-      if(w*h>48000000 || !w || !h) throw Error();
+      let w=img.naturalWidth,h=img.naturalHeight;
+      if(!w || !h) throw Error();
       const entry={url,w,h,bytes:file.size};
       choose(entry,inputType||(w/h>.88 && w/h<1.14?'icon':Math.abs(w/h-2.048)<.02?'feature':'phone'));
       const thumb=document.createElement('canvas');
@@ -140,7 +140,7 @@ $('files').onchange=async e=>{
     $('home').hidden=true;$('editor').hidden=false;
     window.scrollTo(0,0); await select(start);
   }
-  if(failed) toast('تعذّر فتح بعض الصور. استخدم صورًا ثابتة حتى 48 ميغابكسل و50 ميغابايت.');
+  if(failed) toast('تعذّر فك ترميز بعض الصور أو لا تكفي ذاكرة الجهاز. جرّب صيغة PNG أو JPEG.');
   else if(files.length>selected.length) toast('اقتصر الاختيار على 8 صور في هذه الدفعة.');
 };
 async function select(n) {

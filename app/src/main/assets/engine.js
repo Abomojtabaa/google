@@ -123,6 +123,8 @@ function encode(canvas,type,quality) {
   return new Promise((resolve,reject)=>canvas.toBlob(b=>b?resolve(b):reject(new Error('تعذّر ترميز الصورة')),type,quality));
 }
 async function exportImage(item,img) {
+  const d=dimensions(item);
+  if(!d||d.some(v=>!Number.isInteger(v)||v<1||v>3840)|| (item.type==='phone'&&phoneIssue(...d)))throw Error('Invalid export dimensions');
   const canvas=document.createElement('canvas');
   try {
     render(canvas,img,item);
