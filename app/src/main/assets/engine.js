@@ -143,7 +143,7 @@ async function exportImage(item,img) {
       if (b.size<=8000000) return b;
       if (item.format==='png') throw new Error('حجم PNG أكبر من 8 ميغابايت. اختر الحفظ التلقائي.');
     }
-    for (const q of [.97,.92,.85,.75,.6]) {
+    for (const q of [item.jpegQuality||.97,.92,.85,.75,.6].filter(q=>q<=(item.jpegQuality||.97))) {
       const b=await encode(canvas,'image/jpeg',q);
       if(b.size<=8000000) return b;
     }

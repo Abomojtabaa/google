@@ -62,7 +62,7 @@ function dismiss() {
 }
 function clearAll() {
   generation++;
-  items.forEach(i=>URL.revokeObjectURL(i.url)); items=[];current=null;index=0;
+  items.forEach(i=>{URL.revokeObjectURL(i.url);if(i.originalUrl)URL.revokeObjectURL(i.originalUrl);}); items=[];current=null;index=0;
   $('thumbs').innerHTML='';$('preview').width=1;
   dismiss(); $('editor').hidden=true;$('home').hidden=false;window.scrollTo(0,0);
 }
@@ -167,7 +167,7 @@ async function select(n) {
 }
 $('remove').onclick=()=>{
   if(items.length===1)return goBack();
-  URL.revokeObjectURL(item().url);items.splice(index,1); select(Math.min(index,items.length-1));
+  URL.revokeObjectURL(item().url);if(item().originalUrl)URL.revokeObjectURL(item().originalUrl);items.splice(index,1); select(Math.min(index,items.length-1));
 };
 function fileSize(n) {
   return n<1048576 ? Math.ceil(n/1024)+' KB' : (n/1048576).toFixed(2)+' MB';
@@ -368,13 +368,17 @@ $('settings').setAttribute('aria-label',language==='ar'?'الإعدادات':'Se
 $('photoEdit').onclick=openPhotoEditor;
 startLocalization();
 const studioTr=(en,ar)=>language==='ar'?ar:en;
+async function blankDesign(type){if(busy||items.length>=8)return;const c=document.createElement('canvas'),d=presets[type][4][0];c.width=d[0];c.height=d[1];if(type!=='icon'){c.getContext('2d').fillStyle='#ffffff';c.getContext('2d').fillRect(0,0,c.width,c.height);}const b=await encode(c,'image/png'),entry={url:URL.createObjectURL(b),w:c.width,h:c.height,bytes:b.size,thumb:c.toDataURL()};choose(entry,type);items.push(entry);$('home').hidden=true;$('editor').hidden=false;await select(items.length-1);await openPhotoEditor();}
 function draftDB(){return new Promise((resolve,reject)=>{const r=indexedDB.open('storefit-projects',1);r.onupgradeneeded=()=>r.result.createObjectStore('drafts');r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error);});}
 async function draftOp(mode,value){const db=await draftDB();try{return await new Promise((resolve,reject)=>{const t=db.transaction('drafts',mode),s=t.objectStore('drafts');let r=mode==='readonly'?s.get('latest'):value?s.put(value,'latest'):s.delete('latest');t.oncomplete=()=>resolve(r.result);t.onerror=()=>reject(t.error);t.onabort=()=>reject(t.error);});}finally{db.close();}}
-async function saveDraft(){if(!items.length||busy)return;loading(studioTr('Saving draft…','حفظ المسودة…'));try{const data=[];for(const a of items){const {url,...meta}=a;const img=await decode(url),c=document.createElement('canvas');c.width=a.w;c.height=a.h;c.getContext('2d').drawImage(img,0,0);data.push({meta,blob:await encode(c,'image/png')});c.width=c.height=1;}await draftOp('readwrite',data);toast(studioTr('Draft saved locally','تم حفظ المسودة محلياً'));}catch(e){toast(studioTr('Draft save failed','تعذر حفظ المسودة'));}finally{loading();}}
-async function restoreDraft(){if(busy)return;if(items.length&&!confirm(studioTr('Replace current session?','استبدال الجلسة الحالية؟')))return;try{const data=await draftOp('readonly');if(!data||!data.length){toast(studioTr('No saved draft','لا توجد مسودة'));return;}clearAll();items=data.map(d=>({...d.meta,url:URL.createObjectURL(d.blob)}));$('home').hidden=true;$('editor').hidden=false;await select(0);}catch(e){toast(studioTr('Cannot restore draft','تعذر استعادة المسودة'));}}
+async function saveDraft(){if(!items.length||busy)return;loading(studioTr('Saving draft…','حفظ المسودة…'));try{const data=[];for(const a of items){const {url,originalUrl,...meta}=a;const img=await decode(url),c=document.createElement('canvas');c.width=a.w;c.height=a.h;c.getContext('2d').drawImage(img,0,0);data.push({meta,blob:await encode(c,'image/png'),original:originalUrl?await (async()=>{const im=await decode(originalUrl),o=document.createElement('canvas');o.width=im.width;o.height=im.height;o.getContext('2d').drawImage(im,0,0);return encode(o,'image/png');})():null});c.width=c.height=1;}await draftOp('readwrite',data);toast(studioTr('Draft saved locally','تم حفظ المسودة محلياً'));}catch(e){toast(studioTr('Draft save failed','تعذر حفظ المسودة'));}finally{loading();}}
+async function restoreDraft(){if(busy)return;if(items.length&&!confirm(studioTr('Replace current session?','استبدال الجلسة الحالية؟')))return;try{const data=await draftOp('readonly');if(!data||!data.length){toast(studioTr('No saved draft','لا توجد مسودة'));return;}clearAll();items=data.map(d=>({...d.meta,url:URL.createObjectURL(d.blob),originalUrl:d.original?URL.createObjectURL(d.original):undefined}));$('home').hidden=true;$('editor').hidden=false;await select(0);}catch(e){toast(studioTr('Cannot restore draft','تعذر استعادة المسودة'));}}
 function studioButton(parent,en,ar,fn){const b=button(studioTr(en,ar),fn,parent);b.className='batch';b.dataset.noTranslate='';return b;}
 studioButton($('home'),'Restore local draft','استعادة المسودة',restoreDraft);
 studioButton($('editor'),'Save local draft','حفظ المسودة',saveDraft);
 studioButton($('home'),'Delete local draft','حذف المسودة',async()=>{try{await draftOp('readwrite',null);toast(studioTr('Draft deleted','تم حذف المسودة'));}catch(e){toast(studioTr('Delete failed','تعذر الحذف'));}});
 studioButton($('editor'),'Check export requirements','فحص متطلبات التصدير',async()=>{if(busy)return;const lines=[];loading(studioTr('Checking…','جارٍ الفحص…'));try{for(const a of items){try{const b=await exportImage(a,await decode(a.url));lines.push(sizeText(dimensions(a))+' · '+b.type+' · '+fileSize(b.size)+' ✓');}catch(e){lines.push(sizeText(dimensions(a))+' ✗ '+e.message);}}}finally{loading();}sheet(studioTr('Technical export check','الفحص الفني للتصدير'),'<div id="studioCheck"></div>');$('studioCheck').textContent=lines.join('\\n');$('studioCheck').style.whiteSpace='pre-wrap';});
 studioButton($('editor'),'Export ZIP','تصدير ZIP',async()=>{if(busy)return;loading(studioTr('Preparing ZIP…','تجهيز ZIP…'));try{if(!window.Gallery||!Gallery.beginZip)throw Error();if(!Gallery.beginZip())throw Error();for(let i=0;i<items.length;i++){const a=items[i],b=await exportImage(a,await decode(a.url));if(!Gallery.addZip(a.type+'_'+(i+1)+(b.type==='image/png'?'.png':'.jpg'),await asBase64(b)))throw Error();}if(!Gallery.finishZip())throw Error();toast(studioTr('ZIP saved in Downloads','تم حفظ ZIP في التنزيلات'));}catch(e){if(window.Gallery&&Gallery.cancelZip)Gallery.cancelZip();toast(studioTr('ZIP export failed','تعذر تصدير ZIP'));}finally{loading();}});
+
+studioButton($('home'),'Create icon from scratch','تصميم أيقونة من الصفر',()=>blankDesign('icon'));
+studioButton($('home'),'Create feature graphic','تصميم صورة ترويجية من الصفر',()=>blankDesign('feature'));
