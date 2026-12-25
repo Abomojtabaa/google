@@ -34,6 +34,15 @@ jobs:
           if [[ ! -f "$ANDROID_HOME/platforms/android-36/android.jar" || ! -x "$ANDROID_HOME/build-tools/35.0.0/apksigner" ]]; then
             "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-36" "build-tools;35.0.0"
           fi
+      - name: Cache Gradle dependencies
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: ${{ runner.os }}-gradle-${{ hashFiles('**/*.gradle', '**/gradle-wrapper.properties') }}
+          restore-keys: |
+            ${{ runner.os }}-gradle-
       - name: Test and build release packages
         env:
           OUTPUT: ${{ inputs.output || 'both' }}
@@ -45,7 +54,16 @@ jobs:
             both) tasks+=(:app:assembleRelease :app:bundleRelease);;
             *) exit 1;;
           esac
-          bash gradlew --no-daemon "${tasks[@]}"
+          set -o pipefail
+          for attempt in 1 2 3; do
+            if bash gradlew --no-daemon "${tasks[@]}" 2>&1 | tee /tmp/storefit-build.log; then
+              exit 0
+            fi
+            if ! grep -Eq '429|Too Many Requests' /tmp/storefit-build.log || [[ "$attempt" == 3 ]]; then
+              exit 1
+            fi
+            sleep $((attempt * 20))
+          done
       - name: Sign and verify APK and AAB
         env:
           OUTPUT: ${{ inputs.output || 'both' }}
