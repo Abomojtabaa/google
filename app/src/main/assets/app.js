@@ -66,7 +66,7 @@ function dismiss() {
 }
 function clearAll() {
   generation++;
-  items.forEach(i=>{URL.revokeObjectURL(i.url);if(i.originalUrl)URL.revokeObjectURL(i.originalUrl);}); items=[];current=null;index=0;
+  items.forEach(i=>{URL.revokeObjectURL(i.url);if(i.originalUrl)URL.revokeObjectURL(i.originalUrl);}); items=[];if(current)current.removeAttribute('src');current=null;index=0;
   $('thumbs').innerHTML='';$('preview').width=$('preview').height=1;
   dismiss(); $('toolsHub').hidden=true;$('editor').hidden=true;$('home').hidden=false;window.scrollTo(0,0);
 }
@@ -148,7 +148,7 @@ $('files').onchange=async e=>{
 };
 async function select(n) {
   const token=++generation;
-  index=n;current=null;
+  index=n;if(current){current.removeAttribute('src');current=null;}
   $('thumbs').innerHTML='';
   items.forEach((entry,j)=>{
     const b=button('<img alt="الصورة '+(j+1)+'" src="'+entry.thumb+'">',()=>{select(j).then(()=>openPhotoEditor());},$('thumbs'));
@@ -165,7 +165,7 @@ async function select(n) {
   refresh();
   try {
     const img=await decode(item().url);
-    if(token===generation){current=img;draw();}
+    if(token===generation){current=img;draw();}else img.removeAttribute('src');
   } catch(e) {if(token===generation)toast('تعذّر فتح الصورة. أعد اختيارها.');}
 }
 $('remove').onclick=()=>{
@@ -365,6 +365,7 @@ function showSettings(){
  $('languageChoice').onchange=()=>{preference('language',$('languageChoice').value);if(window.Gallery && Gallery.reloadPage)Gallery.reloadPage();else location.reload();};
  $('themeChoice').onchange=()=>applyTheme($('themeChoice').value);
  button(ar?'سياسة الخصوصية':'Privacy policy',()=>showPolicy(),$('content')).className='batch';
+ if(window.Diagnostics){button(ar?'تشخيص الأعطال':'Crash diagnostics',()=>{sheet(ar?'تشخيص الأعطال':'Crash diagnostics','<div id="diagText" data-no-translate></div>');$('diagText').textContent=Diagnostics.last()||(ar?'لا يوجد سجل عطل محفوظ.':'No saved crash report.');$('diagText').style.whiteSpace='pre-wrap';button(ar?'نسخ التقرير':'Copy report',()=>{Diagnostics.copy();toast(ar?'تم النسخ':'Copied');},$('content')).className='batch';},$('content')).className='batch';}
 }
 $('settings').onclick=showSettings;
 $('settings').setAttribute('aria-label',language==='ar'?'الإعدادات':'Settings');
@@ -398,7 +399,8 @@ function openToolsHub(){if(busy)return;dismiss();$('home').hidden=true;$('editor
 function closeToolsHub(){if(busy)return;dismiss();$('toolsHub').hidden=true;$('editor').hidden=!items.length;$('home').hidden=!!items.length;window.scrollTo(0,0);}
 $('hubBack').onclick=closeToolsHub;$('hubTitle').textContent=studioTr('Tools studio','مركز الأدوات');$('hubHeading').textContent=studioTr('Create, design & publish','صمّم وجهّز وانشر');$('hubSubtitle').textContent=studioTr('All your creative and publishing tools in one place.','أدوات التصميم والنشر في مكان واحد.');$('hubPrivacy').textContent=studioTr('Your files stay on your device.','ملفاتك تبقى على جهازك.');
 $('toolsEntry').innerHTML='<span class="badge">'+icon('grid')+'</span><span><strong>'+studioTr('Tools studio','مركز الأدوات')+'</strong><small>'+studioTr('Design, video and publishing tools','أدوات التصميم والفيديو والنشر')+'</small></span><i>'+icon('left')+'</i>';$('toolsEntry').onclick=openToolsHub;
-async function runTool(fn,leaveHub=false){if(busy)return;try{if(leaveHub)closeToolsHub();await fn();}catch(e){toast(studioTr('Unable to complete operation','تعذر إكمال العملية'));if(busy)loading();}}
+let toolInvoking=false;
+async function runTool(fn,leaveHub=false){if(busy||toolInvoking)return;toolInvoking=true;try{if(leaveHub)closeToolsHub();await fn();}catch(e){toast(studioTr('Unable to complete operation','تعذر إكمال العملية'));if(busy)loading();}finally{toolInvoking=false;}}
 function studioButton(parent,en,ar,fn){if(parent===$('home')){const meta=toolDefs[en]||['publish','grid','',''];const group=hubGroups[meta[0]];const b=document.createElement('button');b.className='hub-card'+(en==='Delete local draft'?' danger':'');const badge=document.createElement('span');badge.className='badge';badge.style.color=group[2];badge.style.background=group[3];badge.innerHTML=icon(meta[1]);const title=document.createElement('strong');title.textContent=studioTr(en,ar);const desc=document.createElement('small');desc.textContent=studioTr(meta[2],meta[3]);b.append(badge,title,desc);b.onclick=()=>runTool(fn,en==='Restore local draft'||en.startsWith('Create '));hubGrid[meta[0]].append(b);return b;}const b=button(studioTr(en,ar),()=>runTool(fn),parent);b.className='batch';b.dataset.noTranslate='';return b;}
 
 studioButton($('home'),'Restore local draft','استعادة المسودة',restoreDraft);

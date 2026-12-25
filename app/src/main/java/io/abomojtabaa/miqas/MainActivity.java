@@ -23,6 +23,7 @@ public class MainActivity extends Activity {
 
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
+        CrashDiagnostics.install(getApplicationContext());
         FrameLayout root = new FrameLayout(this);
         if (Build.VERSION.SDK_INT >= 30) {
             getWindow().setDecorFitsSystemWindows(false);
@@ -93,6 +94,7 @@ public class MainActivity extends Activity {
         });
         gallery=new Gallery(this);web.addJavascriptInterface(gallery, "Gallery");
         web.addJavascriptInterface(new PortraitCutout(), "PortraitCutout");
+        web.addJavascriptInterface(new CrashDiagnostics(this),"Diagnostics");
         web.addJavascriptInterface(new Object(){ @JavascriptInterface public void open(){openNative(PublishingToolsActivity.class);} }, "PublishingTools");
         web.addJavascriptInterface(new Object(){ @JavascriptInterface public void open(){ openNative(VideoStudioActivity.class); } }, "VideoStudio");
         if (Build.VERSION.SDK_INT >= 33) {
