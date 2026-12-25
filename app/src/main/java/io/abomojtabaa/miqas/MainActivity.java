@@ -85,6 +85,7 @@ public class MainActivity extends Activity {
             }
         });
         web.addJavascriptInterface(new Gallery(this), "Gallery");
+        web.addJavascriptInterface(new PortraitCutout(), "PortraitCutout");
         web.addJavascriptInterface(new Object(){ @JavascriptInterface public void open(){runOnUiThread(()->startActivity(new Intent(MainActivity.this,PublishingToolsActivity.class)));} }, "PublishingTools");
         web.addJavascriptInterface(new Object(){ @JavascriptInterface public void open(){ runOnUiThread(() -> startActivity(new Intent(MainActivity.this, VideoStudioActivity.class))); } }, "VideoStudio");
         if (Build.VERSION.SDK_INT >= 33) {
