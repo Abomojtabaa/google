@@ -3,7 +3,7 @@ import android.content.*;
 import android.os.Build;
 import android.webkit.JavascriptInterface;
 import java.util.concurrent.atomic.AtomicBoolean;
-final class CrashDiagnostics {
+public final class CrashDiagnostics {
     private static final AtomicBoolean installed=new AtomicBoolean();
     private final Context context;
     CrashDiagnostics(Context c){context=c.getApplicationContext();}
