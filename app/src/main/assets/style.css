@@ -1,33 +1,34 @@
-@font-face{font-family:Readex;src:url(Readex.ttf);font-weight:200 700;font-display:swap}
+@font-face{font-family:Cairo;src:url('Cairo.ttf') format('truetype');font-style:normal;font-weight:200 1000;font-display:swap}
+@font-face{font-family:Readex;src:url(Readex.ttf) format('truetype');font-weight:200 700;font-display:swap}
 :root{--ink:#211d38;--muted:#69677f;--line:#e8e7f2;--purple:#583adf;--paper:#f7f7fc;--pad:20px}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-body{background:var(--paper);color:var(--ink);margin:0;font:400 14px/1.6 Readex,Arial,sans-serif;overscroll-behavior:none}
+body{background:var(--paper);color:var(--ink);margin:0;font:400 14px/1.65 Cairo,Readex,Arial,sans-serif;overscroll-behavior:none}
 main{padding:0 var(--pad);max-width:660px;margin:auto}
 button,select,input{font:inherit;color:inherit;cursor:pointer;border:0}
-button{display:flex;align-items:center;justify-content:center;gap:8px;font-weight:550;background:none;padding:0;transition:transform .12s}
+button{display:flex;align-items:center;justify-content:center;gap:8px;font-weight:600;background:none;padding:0;transition:transform .12s}
 button:active{transform:scale(.97)}
 button:disabled{opacity:.5}
 svg,i{flex-shrink:0;display:block}
 i svg{width:21px;height:21px}
 [hidden]{display:none!important}
 h1,h2,p{margin:0}
-h1,h2{font-size:18px;font-weight:650}
+h1,h2{font-size:18px;font-weight:700}
 h2{margin:23px 0 11px}
 header,.row,.sheetHead,.strip{display:flex;align-items:center;justify-content:space-between}
 header{height:80px}
 .brand,.privacy{display:flex;align-items:center;gap:10px}
 .brand{font-weight:700;font-size:clamp(17px,5.3vw,22px)}
 .wordmark{display:flex;flex-direction:column;align-items:flex-end;line-height:1.15;gap:3px}
-.wordmark small{font-size:13px;line-height:1.4;font-weight:550;white-space:nowrap}
+.wordmark small{font-size:13px;line-height:1.4;font-weight:600;white-space:nowrap}
 .pill,.square,.tiles button,.list,.target,.controls,#add{background:white;border:1px solid var(--line);box-shadow:0 3px 8px #2b225005}
 .pill{border-radius:24px;padding:8px 14px;font-size:13px;gap:7px}
 .pill i svg{color:var(--purple);width:18px}
 .hero{position:relative;isolation:isolate;border-radius:24px;color:white;padding:23px 5.7%;overflow:hidden;background:linear-gradient(110deg,#8560ff,#5938e5 58%,#4926c4);box-shadow:0 8px 18px -10px #5738de80}
 .hero:before{content:'';position:absolute;inset:0;z-index:-2;background:radial-gradient(circle at 15% 90%,#bea7ff70,transparent 53%),radial-gradient(#ffffff42 1px,transparent 1.3px);background-size:auto,15px 15px;mask-image:linear-gradient(to right,black 0%,transparent 62%);-webkit-mask-image:linear-gradient(to right,black 0%,transparent 62%)}
 .hero img{position:absolute;left:1%;width:44%;height:96%;top:2%;z-index:-1}
-.hero h1{font-size:clamp(16px,5vw,24px);font-weight:650}
+.hero h1{font-size:clamp(16px,5vw,24px);font-weight:700}
 .hero p{font-size:clamp(11px,3.1vw,15px);margin:3px 0 17px;color:#f1edff;line-height:1.7}
-.hero button{border-radius:14px;background:white;color:#4f31d1;font-size:14px;height:44px;padding:0 18px;font-weight:650}
+.hero button{border-radius:14px;background:white;color:#4f31d1;font-size:14px;height:44px;padding:0 18px;font-weight:700}
 .tiles{display:grid;gap:12px;grid-template-columns:1fr 1fr}
 .tiles button{border-radius:19px;flex-direction:column;gap:2px;padding:10px 0 14px;min-width:0}
 .art{width:85%;max-width:158px;height:82px;margin-bottom:4px}
@@ -155,3 +156,13 @@ html[data-theme=dark] .studio-shell{background:#151522;color:#f3efff}
 .studio-preset-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.studio-preset-actions button{font-size:12px}
 .studio-preset-list{display:grid;gap:6px}.studio-preset-row{display:flex;gap:5px;align-items:center;min-width:0}.studio-preset-row button{font-size:11px;padding:8px 6px}.studio-preset-row .studio-preset-name{flex:1;text-align:start;justify-content:flex-start;overflow-wrap:anywhere;min-width:0}.studio-preset-name[aria-pressed=true]{border-color:var(--purple);color:var(--purple)}
 @media(max-width:350px){.studio-frame-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* Cairo typography hierarchy, shared by both themes and all five locales. */
+body,button,input,select,textarea{font-family:Cairo,Readex,Arial,sans-serif}
+body,p,small,.note,#tip,.privacy,.studio-hint,.studio-value,.studio-status{font-weight:400}
+h1,h2,h3,.brand,.hero h1,.sheetHead h2,.studio-header strong,.studio-feature h3{font-weight:700}
+button,strong,.wordmark small,.row>label,.studio-field,.studio-frame-card strong,.studio-preset-name,.studio-tabs button{font-weight:600}
+.primary,.hero button,.studio-feature-primary,.studio-header #peSave{font-weight:700}
+.studio-tabs button{flex-basis:76px;line-height:1.4;white-space:normal;overflow-wrap:anywhere}
+.studio-shell .studio-header strong{line-height:1.4}
+.studio-shell input,.studio-shell select,.studio-shell textarea{font-family:Cairo,Readex,Arial,sans-serif}
