@@ -31,6 +31,12 @@ public class VideoStudioActivity extends Activity {
     private SeekBar brightness,contrast,saturation;
     private Button export,cancel;
     private Uri source;
+    private EditText caption, captionStart, captionEnd;
+    private Spinner quality;
+    private CheckBox frame;
+    private final ArrayList<Uri> clips=new ArrayList<>();
+    private boolean appendClip;
+    private TextView timeline;
     private long duration;
     private Transformer transformer;
     private File output;
@@ -48,7 +54,12 @@ public class VideoStudioActivity extends Activity {
         LinearLayout header=new LinearLayout(this);header.addView(button(t("Back","رجوع"),()->finish()));TextView title=label(t("Video design studio","استوديو تصميم الفيديو"));title.setGravity(Gravity.CENTER);header.addView(title,new LinearLayout.LayoutParams(0,-1,1));root.addView(header);
         preview=new VideoView(this);root.addView(preview,new LinearLayout.LayoutParams(-1,0,1));MediaController mc=new MediaController(this);mc.setAnchorView(preview);preview.setMediaController(mc);
         ScrollView scroll=new ScrollView(this);controls=new LinearLayout(this);controls.setOrientation(1);scroll.addView(controls);root.addView(scroll,new LinearLayout.LayoutParams(-1,0,1));
-        controls.addView(button(t("Choose video","اختيار فيديو"),this::pick));
+        controls.addView(button(t("Choose video","اختيار فيديو"),()->{appendClip=false;pick();}));
+        controls.addView(button(t("Append clip","إضافة مقطع"),()->{appendClip=true;pick();}));
+        timeline=label("");controls.addView(timeline);
+        controls.addView(button(t("Remove last clip","حذف آخر مقطع"),()->{if(transformer==null&&clips.size()>1){clips.remove(clips.size()-1);updateTimeline();}}));
+        controls.addView(button(t("Save draft","حفظ مسودة"),this::saveDraft));
+        controls.addView(button(t("Restore draft","استعادة مسودة"),this::restoreDraft));
         status=label(t("Select a video from your gallery","اختر فيديو من المعرض"));controls.addView(status);
         controls.addView(label(t("Export template (recommended YouTube sizes)","قالب التصدير (مقاسات يوتيوب المقترحة)")));
         size=new Spinner(this);size.setAdapter(new ArrayAdapter<String>(this,android.R.layout.simple_spinner_dropdown_item,new String[]{"1920 × 1080 · 16:9","1080 × 1920 · 9:16","1080 × 1080 · 1:1","1280 × 720 · 16:9"}));controls.addView(size);
@@ -56,6 +67,12 @@ public class VideoStudioActivity extends Activity {
         mute=new CheckBox(this);mute.setText(t("Mute audio","كتم الصوت"));mute.setTextColor(dark?Color.WHITE:Color.BLACK);controls.addView(mute);
         crop=new CheckBox(this);crop.setText(t("Crop to fill","قص لملء الإطار"));crop.setTextColor(dark?Color.WHITE:Color.BLACK);controls.addView(crop);
         brightness=slider(t("Brightness","السطوع"));contrast=slider(t("Contrast","التباين"));saturation=slider(t("Saturation","التشبع"));
+        caption=new EditText(this);caption.setHint(t("Caption","النص"));controls.addView(caption);
+        captionStart=number(t("Caption start (s)","بداية النص بالثواني"));captionStart.setText("0");
+        captionEnd=number(t("Caption end (s)","نهاية النص بالثواني"));captionEnd.setText("99999");
+        frame=new CheckBox(this);frame.setText(t("Inset video frame","إطار داخلي للفيديو"));controls.addView(frame);
+        quality=new Spinner(this);quality.setAdapter(new ArrayAdapter<String>(this,android.R.layout.simple_spinner_dropdown_item,new String[]{"High · 12 Mbps","Medium · 6 Mbps","Small · 3 Mbps"}));controls.addView(quality);
+        controls.addView(button(t("Save thumbnail","حفظ صورة مصغرة"),this::thumbnail));
         export=button(t("Export MP4","تصدير MP4"),this::render);export.setEnabled(false);controls.addView(export);
         cancel=button(t("Cancel export","إلغاء التصدير"),this::cancelExport);cancel.setEnabled(false);controls.addView(cancel);
         setContentView(root);immersive();
@@ -63,7 +80,9 @@ public class VideoStudioActivity extends Activity {
     private void immersive(){if(Build.VERSION.SDK_INT>=30){WindowInsetsController c=getWindow().getInsetsController();if(c!=null){c.setSystemBarsBehavior(WindowInsetsController.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE);c.hide(WindowInsets.Type.systemBars());}}else getWindow().getDecorView().setSystemUiVisibility(5894);}
     @Override public void onWindowFocusChanged(boolean focus){super.onWindowFocusChanged(focus);if(focus)immersive();}
     private void pick(){if(transformer!=null)return;Intent i=new Intent("android.provider.action.PICK_IMAGES").setType("video/*");try{startActivityForResult(i,71);}catch(ActivityNotFoundException e){startActivityForResult(new Intent(Intent.ACTION_OPEN_DOCUMENT).setType("video/*").addCategory(Intent.CATEGORY_OPENABLE),71);}}
-    @Override protected void onActivityResult(int req,int result,Intent data){super.onActivityResult(req,result,data);if(req!=71||result!=RESULT_OK||data==null||data.getData()==null)return;Uri u=data.getData();try(MediaMetadataRetriever r=new MediaMetadataRetriever()){r.setDataSource(this,u);duration=Long.parseLong(r.extractMetadata(MediaMetadataRetriever.METADATA_KEY_DURATION));if(duration<=0)throw new IOException();source=u;start.setText("0");end.setText(String.valueOf(duration/1000.0));status.setText(t("Duration: ","المدة: ")+duration/1000.0+" s");preview.setVideoURI(u);preview.setOnPreparedListener(p->preview.seekTo(1));export.setEnabled(true);}catch(Exception e){source=null;export.setEnabled(false);status.setText(t("Unable to open video","تعذر فتح الفيديو"));}}
+    @Override protected void onActivityResult(int req,int result,Intent data){super.onActivityResult(req,result,data);if(req!=71||result!=RESULT_OK||data==null||data.getData()==null)return;Uri u=data.getData();try(MediaMetadataRetriever r=new MediaMetadataRetriever()){r.setDataSource(this,u);duration=Long.parseLong(r.extractMetadata(MediaMetadataRetriever.METADATA_KEY_DURATION));if(duration<=0)throw new IOException();try{getContentResolver().takePersistableUriPermission(u,Intent.FLAG_GRANT_READ_URI_PERMISSION);}catch(Exception ignored){}
+        if(appendClip&&source!=null){try(MediaMetadataRetriever first=new MediaMetadataRetriever()){first.setDataSource(this,source);duration=Long.parseLong(first.extractMetadata(MediaMetadataRetriever.METADATA_KEY_DURATION));}clips.add(u);updateTimeline();return;}
+        clips.clear();clips.add(u);updateTimeline();source=u;start.setText("0");end.setText(String.valueOf(duration/1000.0));status.setText(t("Duration: ","المدة: ")+duration/1000.0+" s");preview.setVideoURI(u);preview.setOnPreparedListener(p->preview.seekTo(1));export.setEnabled(true);}catch(Exception e){source=null;export.setEnabled(false);status.setText(t("Unable to open video","تعذر فتح الفيديو"));}}
     private void render(){if(source==null||transformer!=null)return;try{
         long from=Math.round(Double.parseDouble(start.getText().toString())*1000),to=Math.round(Double.parseDouble(end.getText().toString())*1000);if(from<0||to<=from||to>duration)throw new IllegalArgumentException(t("Invalid trim range","نطاق القص غير صالح"));
         int[][] sizes={{1920,1080},{1080,1920},{1080,1080},{1280,720}};int[] d=sizes[size.getSelectedItemPosition()];
@@ -74,16 +93,37 @@ public class VideoStudioActivity extends Activity {
         effects.add(new RgbAdjustment.Builder().setRedScale(gain).setGreenScale(gain).setBlueScale(gain).build());
         effects.add(new Contrast((contrast.getProgress()-100)/100f));
         effects.add(new HslAdjustment.Builder().adjustSaturation(saturation.getProgress()-100).build());
+        if(frame.isChecked())effects.add(new androidx.media3.effect.ScaleAndRotateTransformation.Builder().setScale(.85f,.85f).build());
+        final String words=caption.getText().toString();
+        final long cs=Math.round(Double.parseDouble(captionStart.getText().toString())*1000000),ce=Math.round(Double.parseDouble(captionEnd.getText().toString())*1000000);
+        if(!words.isEmpty()){if(cs<0||ce<=cs)throw new IllegalArgumentException(t("Invalid caption timing","توقيت النص غير صالح"));
+          androidx.media3.effect.TextOverlay overlay=new androidx.media3.effect.TextOverlay(){
+            @Override public android.text.SpannableString getText(long timeUs){
+              android.text.SpannableString text=new android.text.SpannableString(timeUs>=cs&&timeUs<ce?words:"");
+              if(text.length()>0){text.setSpan(new android.text.style.ForegroundColorSpan(Color.WHITE),0,text.length(),0);text.setSpan(new android.text.style.AbsoluteSizeSpan(48),0,text.length(),0);text.setSpan(new android.text.style.BackgroundColorSpan(0x99000000),0,text.length(),0);}return text;
+            }
+          };
+          effects.add(new androidx.media3.effect.OverlayEffect(com.google.common.collect.ImmutableList.of(overlay)));
+        }
         EditedMediaItem edited=new EditedMediaItem.Builder(item).setRemoveAudio(mute.isChecked()).setEffects(new Effects(Collections.emptyList(),effects)).build();
         output=new File(getCacheDir(),"video-"+System.currentTimeMillis()+".mp4");
-        transformer=new Transformer.Builder(this).setVideoMimeType(MimeTypes.VIDEO_H264).setAudioMimeType(MimeTypes.AUDIO_AAC).addListener(new Transformer.Listener(){
+        int bitrate=new int[]{12000000,6000000,3000000}[quality.getSelectedItemPosition()];
+        DefaultEncoderFactory encoder=new DefaultEncoderFactory.Builder(this).setRequestedVideoEncoderSettings(new VideoEncoderSettings.Builder().setBitrate(bitrate).build()).build();
+        transformer=new Transformer.Builder(this).setEncoderFactory(encoder).setVideoMimeType(MimeTypes.VIDEO_H264).setAudioMimeType(MimeTypes.AUDIO_AAC).addListener(new Transformer.Listener(){
             @Override public void onCompleted(Composition c,ExportResult r){transformer=null;handler.removeCallbacks(progress);publish();}
             @Override public void onError(Composition c,ExportResult r,ExportException e){fail(e.getMessage());}
         }).build();
-        preview.pause();export.setEnabled(false);cancel.setEnabled(true);transformer.start(edited,output.getAbsolutePath());handler.post(progress);
+        preview.pause();export.setEnabled(false);cancel.setEnabled(true);ArrayList<EditedMediaItem> sequence=new ArrayList<>();sequence.add(edited);
+        for(int i=1;i<clips.size();i++)sequence.add(new EditedMediaItem.Builder(MediaItem.fromUri(clips.get(i))).setRemoveAudio(mute.isChecked()).setEffects(new Effects(Collections.emptyList(),effects)).build());
+        if(sequence.size()==1)transformer.start(edited,output.getAbsolutePath());
+        else transformer.start(new Composition.Builder(new EditedMediaItemSequence.Builder(sequence).build()).build(),output.getAbsolutePath());handler.post(progress);
     }catch(Exception e){fail(e.getMessage());}}
     private final Runnable progress=new Runnable(){public void run(){if(transformer==null)return;ProgressHolder p=new ProgressHolder();int state=transformer.getProgress(p);status.setText(t("Exporting… ","جارٍ التصدير… ")+(state==Transformer.PROGRESS_STATE_AVAILABLE?p.progress+"%":""));handler.postDelayed(this,500);}};
     private void publish(){final File f=output;output=null;status.setText(t("Saving…","جارٍ الحفظ…"));cancel.setEnabled(false);new Thread(()->{Uri uri=null;try{ContentValues v=new ContentValues();v.put(MediaStore.Video.Media.DISPLAY_NAME,"StoreFit-"+System.currentTimeMillis()+".mp4");v.put(MediaStore.Video.Media.MIME_TYPE,"video/mp4");v.put(MediaStore.Video.Media.RELATIVE_PATH,Environment.DIRECTORY_MOVIES+"/GPC StoreFit");v.put(MediaStore.Video.Media.IS_PENDING,1);uri=getContentResolver().insert(MediaStore.Video.Media.EXTERNAL_CONTENT_URI,v);if(uri==null)throw new IOException();try(InputStream in=new FileInputStream(f);OutputStream out=getContentResolver().openOutputStream(uri)){if(out==null)throw new IOException();byte[] b=new byte[65536];int n;while((n=in.read(b))!=-1)out.write(b,0,n);}v.clear();v.put(MediaStore.Video.Media.IS_PENDING,0);getContentResolver().update(uri,v,null,null);runOnUiThread(()->{status.setText(t("Saved in Movies/GPC StoreFit","تم الحفظ في مجلد الفيديوهات GPC StoreFit"));export.setEnabled(source!=null);});}catch(Exception e){if(uri!=null)getContentResolver().delete(uri,null,null);runOnUiThread(()->fail(e.getMessage()));}finally{if(f!=null)f.delete();}}).start();}
+    private void updateTimeline(){timeline.setText(t("Timeline: ","الخط الزمني: ")+clips.size()+t(" clips in selection order"," مقاطع حسب ترتيب الاختيار"));}
+    private void saveDraft(){if(source==null||transformer!=null)return;try{org.json.JSONArray list=new org.json.JSONArray();for(Uri u:clips)list.put(u.toString());org.json.JSONObject j=new org.json.JSONObject();j.put("clips",list);j.put("start",start.getText());j.put("end",end.getText());j.put("caption",caption.getText());j.put("cs",captionStart.getText());j.put("ce",captionEnd.getText());j.put("size",size.getSelectedItemPosition());j.put("quality",quality.getSelectedItemPosition());j.put("mute",mute.isChecked());j.put("crop",crop.isChecked());j.put("frame",frame.isChecked());j.put("b",brightness.getProgress());j.put("c",contrast.getProgress());j.put("s",saturation.getProgress());getSharedPreferences("videoDraft",0).edit().putString("draft",j.toString()).apply();status.setText(t("Draft saved","تم حفظ المسودة"));}catch(Exception e){fail(e.getMessage());}}
+    private void restoreDraft(){if(transformer!=null)return;try{org.json.JSONObject j=new org.json.JSONObject(getSharedPreferences("videoDraft",0).getString("draft",""));org.json.JSONArray list=j.getJSONArray("clips");ArrayList<Uri> restored=new ArrayList<>();long firstDuration=0;for(int i=0;i<list.length();i++){Uri u=Uri.parse(list.getString(i));try(MediaMetadataRetriever r=new MediaMetadataRetriever()){r.setDataSource(this,u);if(i==0)firstDuration=Long.parseLong(r.extractMetadata(MediaMetadataRetriever.METADATA_KEY_DURATION));}restored.add(u);}if(restored.isEmpty())throw new IOException();clips.clear();clips.addAll(restored);source=clips.get(0);duration=firstDuration;start.setText(j.getString("start"));end.setText(j.getString("end"));caption.setText(j.getString("caption"));captionStart.setText(j.getString("cs"));captionEnd.setText(j.getString("ce"));size.setSelection(j.getInt("size"));quality.setSelection(j.getInt("quality"));mute.setChecked(j.getBoolean("mute"));crop.setChecked(j.getBoolean("crop"));frame.setChecked(j.getBoolean("frame"));brightness.setProgress(j.getInt("b"));contrast.setProgress(j.getInt("c"));saturation.setProgress(j.getInt("s"));preview.setVideoURI(source);updateTimeline();export.setEnabled(true);}catch(Exception e){status.setText(t("Draft unavailable; select source videos again","المسودة غير متاحة؛ اختر الفيديوهات مجدداً"));}}
+    private void thumbnail(){if(source==null||transformer!=null)return;Uri dest=null;android.graphics.Bitmap bitmap=null;try(MediaMetadataRetriever r=new MediaMetadataRetriever()){r.setDataSource(this,source);bitmap=r.getFrameAtTime(preview.getCurrentPosition()*1000L,MediaMetadataRetriever.OPTION_CLOSEST_SYNC);if(bitmap==null)throw new IOException();ContentValues v=new ContentValues();v.put(MediaStore.Images.Media.DISPLAY_NAME,"StoreFit-thumbnail-"+System.currentTimeMillis()+".jpg");v.put(MediaStore.Images.Media.MIME_TYPE,"image/jpeg");v.put(MediaStore.Images.Media.RELATIVE_PATH,Environment.DIRECTORY_PICTURES+"/GPC StoreFit");v.put(MediaStore.Images.Media.IS_PENDING,1);dest=getContentResolver().insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI,v);if(dest==null)throw new IOException();try(OutputStream out=getContentResolver().openOutputStream(dest)){if(out==null||!bitmap.compress(android.graphics.Bitmap.CompressFormat.JPEG,92,out))throw new IOException();}v.clear();v.put(MediaStore.Images.Media.IS_PENDING,0);getContentResolver().update(dest,v,null,null);status.setText(t("Thumbnail saved; open in image studio","تم حفظ الصورة المصغرة؛ افتحها في استوديو الصور"));}catch(Exception e){if(dest!=null)getContentResolver().delete(dest,null,null);status.setText(t("Thumbnail failed","تعذر حفظ الصورة المصغرة"));}finally{if(bitmap!=null)bitmap.recycle();}}
     private void fail(String msg){cancelExport();status.setText(t("Export failed: ","فشل التصدير: ")+msg);}
     private void cancelExport(){handler.removeCallbacks(progress);if(transformer!=null){transformer.cancel();transformer=null;}if(output!=null){output.delete();output=null;}export.setEnabled(source!=null);cancel.setEnabled(false);status.setText(t("Export stopped","تم إيقاف التصدير"));}
     @Override protected void onDestroy(){cancelExport();preview.stopPlayback();super.onDestroy();}
