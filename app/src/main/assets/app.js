@@ -50,34 +50,39 @@ function toast(msg) {
 function loading(text) {
   busy=!!text; $('loading').hidden=!busy; $('progress').textContent=text||'';
 }
+let sheetEpoch=0;const sheetCleanups=new Set();
+function onSheetCleanup(fn){sheetCleanups.add(fn);return ()=>sheetCleanups.delete(fn);}
+function cleanSheet(){sheetEpoch++;for(const fn of sheetCleanups){try{fn();}catch(e){}}sheetCleanups.clear();const content=$('content');for(const v of content.querySelectorAll('video,audio')){try{v.pause();v.removeAttribute('src');v.load();}catch(e){}}for(const c of content.querySelectorAll('canvas')){c.width=c.height=1;}for(const img of content.querySelectorAll('img')){if(img.src.startsWith('blob:'))URL.revokeObjectURL(img.src);img.removeAttribute('src');}content.replaceChildren();}
 function sheet(title,html) {
+  cleanSheet();$('shade').classList.remove('tool-screen');
   $('title').textContent=title; $('content').innerHTML=html; $('content').scrollTop=0;
   $('shade').hidden=false; document.body.style.overflow='hidden';
-  $('home').inert=$('editor').inert=true;
+  $('home').inert=$('editor').inert=$('toolsHub').inert=true;
   $('close').focus({preventScroll:true});
 }
 function dismiss() {
-  $('shade').hidden=true;document.body.style.overflow='';
-  $('home').inert=$('editor').inert=false;
+  cleanSheet();$('shade').classList.remove('tool-screen');$('shade').hidden=true;document.body.style.overflow='';
+  $('home').inert=$('editor').inert=$('toolsHub').inert=false;
 }
 function clearAll() {
   generation++;
   items.forEach(i=>{URL.revokeObjectURL(i.url);if(i.originalUrl)URL.revokeObjectURL(i.originalUrl);}); items=[];current=null;index=0;
-  $('thumbs').innerHTML='';$('preview').width=1;
-  dismiss(); $('editor').hidden=true;$('home').hidden=false;window.scrollTo(0,0);
+  $('thumbs').innerHTML='';$('preview').width=$('preview').height=1;
+  dismiss(); $('toolsHub').hidden=true;$('editor').hidden=true;$('home').hidden=false;window.scrollTo(0,0);
 }
 function goBack() {
   if(busy) return true;
   if(closePhotoEditor()) return true;
   if(!$('shade').hidden){dismiss();return true;}
+  if(!$('toolsHub').hidden){closeToolsHub();return true;}
   if(!items.length) return false;
   sheet('العودة إلى القوالب','<p>ستفقد التعديلات غير المحفوظة. تظل الصور الأصلية والنسخ المحفوظة في المعرض كما هي.</p>');
   button('العودة إلى القوالب',clearAll,$('content')).className='primary';
   button('متابعة التعديل',dismiss,$('content')).className='secondary';
   return true;
 }
-$('close').onclick=dismiss;
-$('shade').onclick=e=>{if(e.target===$('shade'))dismiss();};
+$('close').onclick=()=>{if(!busy)dismiss();};
+$('shade').onclick=e=>{if(e.target===$('shade')&&!busy)dismiss();};
 $('back').onclick=goBack;
 window.onkeydown=e=>{if(e.key==='Escape')goBack();};
 $('guide').onclick=()=>{
@@ -105,10 +110,8 @@ $('add').onclick=()=>pick(item().type);
 document.querySelectorAll('[data-pick]').forEach(b=>b.onclick=()=>pick(b.dataset.pick));
 function decode(url) {
   return new Promise((resolve,reject)=>{
-    const img=new Image();
-    img.onload=()=>resolve(img);
-    img.onerror=()=>reject(new Error('تعذّر قراءة الصورة'));
-    img.src=url;
+    const img=new Image();const finish=(error)=>{img.onload=img.onerror=null;clearTimeout(timeout);if(error){img.removeAttribute('src');reject(error);}else resolve(img);};const timeout=setTimeout(()=>finish(new Error('Image decode timed out')),30000);
+    img.onload=()=>finish();img.onerror=()=>finish(new Error('تعذّر قراءة الصورة'));img.src=url;
   });
 }
 $('files').onchange=async e=>{
@@ -131,7 +134,7 @@ $('files').onchange=async e=>{
       const factor=100/Math.max(w,h);
       thumb.width=Math.max(1,w*factor);thumb.height=Math.max(1,h*factor);
       thumb.getContext('2d').drawImage(img,0,0,thumb.width,thumb.height);
-      entry.thumb=thumb.toDataURL('image/png');
+      entry.thumb=thumb.toDataURL('image/png');thumb.width=thumb.height=1;img.removeAttribute('src');
       items.push(entry);
     } catch(err) {failed++;URL.revokeObjectURL(url);}
   }
@@ -369,12 +372,35 @@ $('photoEdit').onclick=openPhotoEditor;
 startLocalization();
 $('photoEdit').textContent=language==='ar'?'✎ استوديو التصميم':'✎ Design studio';
 const studioTr=(en,ar)=>language==='ar'?ar:en;
-async function blankDesign(type){if(busy||items.length>=8)return;const c=document.createElement('canvas'),d=presets[type][4][0];c.width=d[0];c.height=d[1];if(type!=='icon'){c.getContext('2d').fillStyle='#ffffff';c.getContext('2d').fillRect(0,0,c.width,c.height);}const b=await encode(c,'image/png'),entry={url:URL.createObjectURL(b),w:c.width,h:c.height,bytes:b.size,thumb:c.toDataURL()};choose(entry,type);items.push(entry);$('home').hidden=true;$('editor').hidden=false;await select(items.length-1);await openPhotoEditor();}
+async function blankDesign(type){if(busy||items.length>=8)return;const c=document.createElement('canvas'),d=presets[type][4][0];c.width=d[0];c.height=d[1];if(type!=='icon'){c.getContext('2d').fillStyle='#ffffff';c.getContext('2d').fillRect(0,0,c.width,c.height);}const b=await encode(c,'image/png'),entry={url:URL.createObjectURL(b),w:c.width,h:c.height,bytes:b.size,thumb:(()=>{const t=document.createElement('canvas');const r=100/Math.max(c.width,c.height);t.width=Math.max(1,Math.round(c.width*r));t.height=Math.max(1,Math.round(c.height*r));t.getContext('2d').drawImage(c,0,0,t.width,t.height);const data=t.toDataURL();t.width=t.height=1;return data;})()};c.width=c.height=1;choose(entry,type);items.push(entry);$('home').hidden=true;$('editor').hidden=false;await select(items.length-1);await openPhotoEditor();}
 function draftDB(){return new Promise((resolve,reject)=>{const r=indexedDB.open('storefit-projects',1);r.onupgradeneeded=()=>r.result.createObjectStore('drafts');r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error);});}
 async function draftOp(mode,value){const db=await draftDB();try{return await new Promise((resolve,reject)=>{const t=db.transaction('drafts',mode),s=t.objectStore('drafts');let r=mode==='readonly'?s.get('latest'):value?s.put(value,'latest'):s.delete('latest');t.oncomplete=()=>resolve(r.result);t.onerror=()=>reject(t.error);t.onabort=()=>reject(t.error);});}finally{db.close();}}
 async function saveDraft(){if(!items.length||busy)return;loading(studioTr('Saving draft…','حفظ المسودة…'));try{const data=[];for(const a of items){const {url,originalUrl,...meta}=a;const img=await decode(url),c=document.createElement('canvas');c.width=a.w;c.height=a.h;c.getContext('2d').drawImage(img,0,0);data.push({meta,blob:await encode(c,'image/png'),original:originalUrl?await (async()=>{const im=await decode(originalUrl),o=document.createElement('canvas');o.width=im.width;o.height=im.height;o.getContext('2d').drawImage(im,0,0);return encode(o,'image/png');})():null});c.width=c.height=1;}await draftOp('readwrite',data);toast(studioTr('Draft saved locally','تم حفظ المسودة محلياً'));}catch(e){toast(studioTr('Draft save failed','تعذر حفظ المسودة'));}finally{loading();}}
 async function restoreDraft(){if(busy)return;if(items.length&&!confirm(studioTr('Replace current session?','استبدال الجلسة الحالية؟')))return;try{const data=await draftOp('readonly');if(!data||!data.length){toast(studioTr('No saved draft','لا توجد مسودة'));return;}clearAll();items=data.map(d=>({...d.meta,url:URL.createObjectURL(d.blob),originalUrl:d.original?URL.createObjectURL(d.original):undefined}));$('home').hidden=true;$('editor').hidden=false;await select(0);}catch(e){toast(studioTr('Cannot restore draft','تعذر استعادة المسودة'));}}
-function studioButton(parent,en,ar,fn){const b=button(studioTr(en,ar),fn,parent);b.className='batch';b.dataset.noTranslate='';return b;}
+const toolDefs={
+ 'Restore local draft':['draft','undo','Restore a saved editing session','استعادة جلسة تحرير محفوظة'],
+ 'Delete local draft':['draft','trash','Remove the saved editing session','حذف جلسة التحرير المحفوظة'],
+ 'Create icon from scratch':['graphics','iconTool','Start with a blank 512 × 512 canvas','ابدأ بلوحة فارغة 512 × 512'],
+ 'Create feature graphic':['graphics','image','Design a 1024 × 500 banner','تصميم صورة ترويجية 1024 × 500'],
+ 'Video design studio':['video','videoTool','Edit, trim and export promotional videos','تحرير وقص وتصدير الفيديو الدعائي'],
+ 'Panoramic screenshots':['graphics','panorama','Split a continuous design across screenshots','تقسيم تصميم متصل إلى لقطات'],
+ 'Icon shape preview':['graphics','shapesTool','Compare icon masks and shapes','معاينة أشكال الأيقونة المختلفة'],
+ 'Automatic screenshot designer':['graphics','magic','Build matching store screenshot designs','إنشاء تصاميم موحدة للقطات المتجر'],
+ 'Adaptive icon assets':['graphics','layersTool','Export Android adaptive icon layers','تصدير طبقات الأيقونات التكيفية'],
+ 'Capture, audio & package tools':['video','micTool','Recording, subtitles and APK / AAB inspection','التسجيل والترجمة وتحليل الحزم'],
+ 'Publishing projects & store listing':['publish','folderTool','Manage assets, languages and store metadata','إدارة الملفات واللغات وبيانات المتجر'],
+ 'Play image validator':['publish','shieldTool','Check technical image requirements','فحص المتطلبات الفنية للصور']
+};
+Object.assign(shapes,{iconTool:'M7 3H17Q21 3 21 7V17Q21 21 17 21H7Q3 21 3 17V7Q3 3 7 3M12 7V17M7 12H17',videoTool:'M3 5H16V19H3ZM16 10L22 7V17L16 14',panorama:'M2 5H22V19H2ZM9 5V19M15 5V19',shapesTool:'M3 3H10V10H3ZM17.5 3A3.5 3.5 0 1 1 17.49 3M3 21L6.5 13L10 21ZM14 13H21V21H14Z',magic:'M3 21L15 9M12 12L15 15M18 2V8M15 5H21M5 3V7M3 5H7',layersTool:'M2 8L12 3L22 8L12 13ZM2 12L12 17L22 12M2 16L12 21L22 16',micTool:'M9 3H15V13Q15 16 12 16Q9 16 9 13ZM5 11V13A7 7 0 0 0 19 13V11M12 20V22M8 22H16',folderTool:'M3 6H10L12 9H21V21H3ZM3 6V3H10L12 6H21V9',shieldTool:'M12 2L21 6V12Q21 18 12 22Q3 18 3 12V6ZM8 12L11 15L16 9'});
+const hubGroups={graphics:['Image & icon studio','استوديو الصور والأيقونات','#583adf','#e9e3ff'],video:['Video & capture','الفيديو والتسجيل','#3674ae','#deeffc'],publish:['Publishing tools','أدوات النشر','#22866a','#dff5ea'],draft:['Drafts','المسودات','#a06d28','#fff0d6']};
+const hubGrid={};for(const [id,g] of Object.entries(hubGroups)){const section=document.createElement('section');section.className='hub-group';const title=document.createElement('h2');title.textContent=studioTr(g[0],g[1]);section.append(title);const grid=document.createElement('div');grid.className='hub-grid';section.append(grid);$('hubGroups').append(section);hubGrid[id]=grid;}
+function openToolsHub(){if(busy)return;dismiss();$('home').hidden=true;$('editor').hidden=true;$('toolsHub').hidden=false;window.scrollTo(0,0);}
+function closeToolsHub(){if(busy)return;dismiss();$('toolsHub').hidden=true;$('editor').hidden=!items.length;$('home').hidden=!!items.length;window.scrollTo(0,0);}
+$('hubBack').onclick=closeToolsHub;$('hubTitle').textContent=studioTr('Tools studio','مركز الأدوات');$('hubHeading').textContent=studioTr('Create, design & publish','صمّم وجهّز وانشر');$('hubSubtitle').textContent=studioTr('All your creative and publishing tools in one place.','أدوات التصميم والنشر في مكان واحد.');$('hubPrivacy').textContent=studioTr('Your files stay on your device.','ملفاتك تبقى على جهازك.');
+$('toolsEntry').innerHTML='<span class="badge">'+icon('grid')+'</span><span><strong>'+studioTr('Tools studio','مركز الأدوات')+'</strong><small>'+studioTr('Design, video and publishing tools','أدوات التصميم والفيديو والنشر')+'</small></span><i>'+icon('left')+'</i>';$('toolsEntry').onclick=openToolsHub;
+async function runTool(fn,leaveHub=false){if(busy)return;try{if(leaveHub)closeToolsHub();await fn();}catch(e){toast(studioTr('Unable to complete operation','تعذر إكمال العملية'));if(busy)loading();}}
+function studioButton(parent,en,ar,fn){if(parent===$('home')){const meta=toolDefs[en]||['publish','grid','',''];const group=hubGroups[meta[0]];const b=document.createElement('button');b.className='hub-card'+(en==='Delete local draft'?' danger':'');const badge=document.createElement('span');badge.className='badge';badge.style.color=group[2];badge.style.background=group[3];badge.innerHTML=icon(meta[1]);const title=document.createElement('strong');title.textContent=studioTr(en,ar);const desc=document.createElement('small');desc.textContent=studioTr(meta[2],meta[3]);b.append(badge,title,desc);b.onclick=()=>runTool(fn,en==='Restore local draft'||en.startsWith('Create '));hubGrid[meta[0]].append(b);return b;}const b=button(studioTr(en,ar),()=>runTool(fn),parent);b.className='batch';b.dataset.noTranslate='';return b;}
+
 studioButton($('home'),'Restore local draft','استعادة المسودة',restoreDraft);
 studioButton($('editor'),'Save local draft','حفظ المسودة',saveDraft);
 studioButton($('home'),'Delete local draft','حذف المسودة',async()=>{try{await draftOp('readwrite',null);toast(studioTr('Draft deleted','تم حذف المسودة'));}catch(e){toast(studioTr('Delete failed','تعذر الحذف'));}});
