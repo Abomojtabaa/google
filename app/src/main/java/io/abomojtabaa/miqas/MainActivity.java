@@ -68,11 +68,12 @@ public class MainActivity extends Activity {
                                                        FileChooserParams params) {
                 if (pending != null) pending.onReceiveValue(null);
                 pending = callback;
-                Intent intent = new Intent("android.provider.action.PICK_IMAGES").setType("image/*");
+                String[] accept=params.getAcceptTypes();boolean video=false;if(accept!=null)for(String type:accept)if(type!=null&&type.contains("video/"))video=true;String mime=video?"video/*":"image/*";
+                Intent intent = new Intent("android.provider.action.PICK_IMAGES").setType(mime);
                 if (params.getMode() == FileChooserParams.MODE_OPEN_MULTIPLE)
                     intent.putExtra("android.provider.extra.PICK_IMAGES_MAX", 8);
                 if (intent.resolveActivity(getPackageManager()) == null)
-                    intent = new Intent(Intent.ACTION_GET_CONTENT).setType("image/*")
+                    intent = new Intent(Intent.ACTION_GET_CONTENT).setType(mime)
                         .putExtra(Intent.EXTRA_ALLOW_MULTIPLE, params.getMode() == FileChooserParams.MODE_OPEN_MULTIPLE);
                 try {
                     startActivityForResult(intent, 42);

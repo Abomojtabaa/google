@@ -95,15 +95,21 @@ public final class Gallery {
             zip=new java.util.zip.ZipOutputStream(out);return true;
         }catch(Exception e){cancelZip();return false;}
     }
+    private boolean zipEntryOpen;
+    private boolean safeZipName(String name){return name!=null&&name.length()<=240&&name.matches("[A-Za-z0-9_-][A-Za-z0-9._/-]*")&&!java.util.Arrays.stream(name.split("/",-1)).anyMatch(part->part.isEmpty()||part.equals(".")||part.equals(".."));}
+    @JavascriptInterface public boolean beginZipEntry(String name){if(zip==null||zipEntryOpen||!safeZipName(name))return false;try{zip.putNextEntry(new java.util.zip.ZipEntry(name));zipEntryOpen=true;return true;}catch(Exception e){cancelZip();return false;}}
+    @JavascriptInterface public boolean appendZipChunk(String encoded){if(zip==null||!zipEntryOpen||encoded==null||encoded.length()>1500000)return false;try{zip.write(Base64.decode(encoded,Base64.NO_WRAP));return true;}catch(Exception e){cancelZip();return false;}}
+    @JavascriptInterface public boolean endZipEntry(){if(zip==null||!zipEntryOpen)return false;try{zip.closeEntry();zipEntryOpen=false;return true;}catch(Exception e){cancelZip();return false;}}
     @JavascriptInterface public boolean addZip(String name,String encoded){
-        if(zip==null||name==null||name.length()>240||!name.matches("[A-Za-z0-9_-][A-Za-z0-9._/-]*")||java.util.Arrays.stream(name.split("/",-1)).anyMatch(part->part.isEmpty()||part.equals(".")||part.equals(".."))||encoded==null||encoded.length()>10666668)return false;
+        if(zip==null||zipEntryOpen||name==null||name.length()>240||!name.matches("[A-Za-z0-9_-][A-Za-z0-9._/-]*")||java.util.Arrays.stream(name.split("/",-1)).anyMatch(part->part.isEmpty()||part.equals(".")||part.equals(".."))||encoded==null||encoded.length()>10666668)return false;
         try{zip.putNextEntry(new java.util.zip.ZipEntry(name));zip.write(Base64.decode(encoded,Base64.NO_WRAP));zip.closeEntry();return true;}catch(Exception e){cancelZip();return false;}
     }
     @JavascriptInterface public boolean finishZip(){
-        if(zip==null||zipUri==null)return false;
+        if(zip==null||zipUri==null||zipEntryOpen)return false;
         try{zip.close();zip=null;ContentValues v=new ContentValues();v.put(android.provider.MediaStore.Downloads.IS_PENDING,0);if(activity.getContentResolver().update(zipUri,v,null,null)!=1)throw new IOException();zipUri=null;return true;}catch(Exception e){cancelZip();return false;}
     }
     @JavascriptInterface public void cancelZip(){
+        zipEntryOpen=false;
         if(zip!=null){try{zip.close();}catch(Exception ignored){}zip=null;}
         if(zipUri!=null){try{activity.getContentResolver().delete(zipUri,null,null);}catch(Exception ignored){}zipUri=null;}
     }
