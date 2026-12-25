@@ -148,7 +148,7 @@ async function select(n) {
   index=n;current=null;
   $('thumbs').innerHTML='';
   items.forEach((entry,j)=>{
-    const b=button('<img alt="الصورة '+(j+1)+'" src="'+entry.thumb+'">',()=>{if(entry.type!=='icon'&&entry.type!=='feature')select(j).then(()=>openPhotoEditor());else select(j);},$('thumbs'));
+    const b=button('<img alt="الصورة '+(j+1)+'" src="'+entry.thumb+'">',()=>{select(j).then(()=>openPhotoEditor());},$('thumbs'));
     pressed(b,j===n);
   });
   const active=$('thumbs').children[n];
@@ -158,7 +158,7 @@ async function select(n) {
   $('batch').hidden=items.length<2;
   $('add').disabled=items.length===8;
   $('preview').width=1;
-  $('photoEdit').hidden=['icon','feature'].includes(item().type);
+  $('photoEdit').hidden=false;
   refresh();
   try {
     const img=await decode(item().url);
