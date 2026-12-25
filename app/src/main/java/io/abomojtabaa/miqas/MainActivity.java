@@ -23,8 +23,7 @@ public class MainActivity extends Activity {
         if (Build.VERSION.SDK_INT >= 30) {
             getWindow().setDecorFitsSystemWindows(false);
             root.setOnApplyWindowInsetsListener((view, insets) -> {
-                Insets bars = insets.getInsets(WindowInsets.Type.systemBars()
-                        | WindowInsets.Type.displayCutout() | WindowInsets.Type.ime());
+                Insets bars = insets.getInsets(WindowInsets.Type.displayCutout() | WindowInsets.Type.ime());
                 view.setPadding(bars.left, bars.top, bars.right, bars.bottom);
                 return WindowInsets.CONSUMED;
             });
@@ -34,6 +33,7 @@ public class MainActivity extends Activity {
         applyAppearance();
         root.addView(web);
         setContentView(root);
+        enterImmersive();
         WebSettings settings = web.getSettings();
         settings.setJavaScriptEnabled(true);
         settings.setDomStorageEnabled(true);
@@ -92,6 +92,27 @@ public class MainActivity extends Activity {
         web.loadUrl(ORIGIN+"index.html");
     }
 
+    private void enterImmersive() {
+        if (Build.VERSION.SDK_INT >= 30) {
+            android.view.WindowInsetsController controller = getWindow().getInsetsController();
+            if (controller != null) {
+                controller.setSystemBarsBehavior(android.view.WindowInsetsController.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE);
+                controller.hide(WindowInsets.Type.systemBars());
+            }
+        } else {
+            android.view.View decor = getWindow().getDecorView();
+            decor.setSystemUiVisibility(decor.getSystemUiVisibility()
+                | android.view.View.SYSTEM_UI_FLAG_FULLSCREEN
+                | android.view.View.SYSTEM_UI_FLAG_HIDE_NAVIGATION
+                | android.view.View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY);
+        }
+    }
+    @Override protected void onResume() { super.onResume(); enterImmersive(); }
+    @Override public void onWindowFocusChanged(boolean focused) {
+        super.onWindowFocusChanged(focused);
+        if (focused) enterImmersive();
+    }
+
     void reloadPage() { if (web != null) web.loadUrl(ORIGIN+"index.html"); }
     void applyAppearance() {
         boolean dark = getSharedPreferences("appearance", 0).getBoolean("dark", false);
@@ -102,6 +123,7 @@ public class MainActivity extends Activity {
         int mask = android.view.View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR | android.view.View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR;
         getWindow().getDecorView().setSystemUiVisibility(dark ? flags & ~mask : flags | mask);
         if (web != null) web.setBackgroundColor(color);
+        enterImmersive();
     }
 
     @Override protected void onActivityResult(int code, int result, Intent data) {
