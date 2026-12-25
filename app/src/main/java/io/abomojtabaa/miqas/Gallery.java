@@ -78,6 +78,36 @@ public final class Gallery {
         }
     }
 
+    private java.util.zip.ZipOutputStream zip;
+    private Uri zipUri;
+    @JavascriptInterface public boolean beginZip() {
+        cancelZip();
+        try {
+            ContentValues v=new ContentValues();
+            v.put(android.provider.MediaStore.Downloads.DISPLAY_NAME,"GPC-StoreFit-"+System.currentTimeMillis()+".zip");
+            v.put(android.provider.MediaStore.Downloads.MIME_TYPE,"application/zip");
+            v.put(android.provider.MediaStore.Downloads.RELATIVE_PATH,Environment.DIRECTORY_DOWNLOADS+"/GPC StoreFit");
+            v.put(android.provider.MediaStore.Downloads.IS_PENDING,1);
+            zipUri=activity.getContentResolver().insert(android.provider.MediaStore.Downloads.EXTERNAL_CONTENT_URI,v);
+            if(zipUri==null)return false;
+            OutputStream out=activity.getContentResolver().openOutputStream(zipUri);
+            if(out==null){cancelZip();return false;}
+            zip=new java.util.zip.ZipOutputStream(out);return true;
+        }catch(Exception e){cancelZip();return false;}
+    }
+    @JavascriptInterface public boolean addZip(String name,String encoded){
+        if(zip==null||name==null||!name.matches("[a-z]+_[1-8][.](png|jpg)")||encoded==null||encoded.length()>10666668)return false;
+        try{zip.putNextEntry(new java.util.zip.ZipEntry(name));zip.write(Base64.decode(encoded,Base64.NO_WRAP));zip.closeEntry();return true;}catch(Exception e){cancelZip();return false;}
+    }
+    @JavascriptInterface public boolean finishZip(){
+        if(zip==null||zipUri==null)return false;
+        try{zip.close();zip=null;ContentValues v=new ContentValues();v.put(android.provider.MediaStore.Downloads.IS_PENDING,0);if(activity.getContentResolver().update(zipUri,v,null,null)!=1)throw new IOException();zipUri=null;return true;}catch(Exception e){cancelZip();return false;}
+    }
+    @JavascriptInterface public void cancelZip(){
+        if(zip!=null){try{zip.close();}catch(Exception ignored){}zip=null;}
+        if(zipUri!=null){try{activity.getContentResolver().delete(zipUri,null,null);}catch(Exception ignored){}zipUri=null;}
+    }
+
     Intent shareIntent() {
         if (completed.isEmpty()) return null;
         boolean multi = completed.size() > 1;
