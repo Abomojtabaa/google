@@ -1,16 +1,6 @@
 name: Signed Android release
 
 on:
-  push:
-    branches: [google]
-    paths:
-      - 'app/**'
-      - 'ci/**'
-      - '.github/workflows/sign-android.yml'
-      - 'gradle/**'
-      - 'gradlew'
-      - '*.gradle'
-      - 'gradle.properties'
   workflow_dispatch:
     inputs:
       output:

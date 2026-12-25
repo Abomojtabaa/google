@@ -59,7 +59,7 @@
  <section class="stage" id="stage">
   <canvas id="preview" aria-label="معاينة الصورة"></canvas>
  </section>
- <button class="original" id="original"></button>
+ <button class="original" id="original"></button><button id="photoEdit" class="batch" hidden>✎ Edit screenshot / تعديل لقطة الشاشة</button>
  <div class="strip"><button id="add" aria-label="إضافة صور"><i data-i="plus"></i></button><div id="thumbs"></div><button id="remove" class="square" aria-label="إزالة الصورة من المجموعة"><i data-i="trash"></i></button></div>
  <div class="controls">
   <div class="switch"><button id="fit"><i data-i="fit"></i>احتواء كامل</button><button id="crop"><i data-i="crop"></i>قصّ وملء</button></div>
@@ -80,5 +80,5 @@
 </section></div>
 <div id="loading" hidden role="status"><div class="spinner"></div><span id="progress"></span></div>
 <div id="toast" role="status" hidden></div>
-<script src="i18n.js"></script><script src="engine.js"></script><script src="app.js"></script>
+<script src="i18n.js"></script><script src="engine.js"></script><script src="photo-editor.js"></script><script src="app.js"></script>
 </body></html>

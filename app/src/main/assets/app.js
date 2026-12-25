@@ -68,6 +68,7 @@ function clearAll() {
 }
 function goBack() {
   if(busy) return true;
+  if(closePhotoEditor()) return true;
   if(!$('shade').hidden){dismiss();return true;}
   if(!items.length) return false;
   sheet('العودة إلى القوالب','<p>ستفقد التعديلات غير المحفوظة. تظل الصور الأصلية والنسخ المحفوظة في المعرض كما هي.</p>');
@@ -89,11 +90,13 @@ $('guide').onclick=()=>{
 };
 function pick(type) {
   if(items.length>=8) return toast('يمكن تجهيز 8 صور في الدفعة الواحدة.');
+  const open=()=>{inputType=type;$('files').value='';$('files').click();};
+  if(localStorage.getItem('photoConsent')==='yes') return open();
   const ar=language==='ar';
   sheet(ar?'السماح بالوصول إلى الصور والملفات':'Allow access to photos and files',
-    '<div data-no-translate><p>'+(ar?'يحتاج التطبيق إلى إذنك لاختيار الصور من الاستوديو أو مدير الملفات وتجهيزها وحفظ نسخ جديدة. سيعرض أندرويد منتقي الملفات لتحديد الصور التي تسمح بالوصول إليها فقط. لا يتم الوصول إلى جميع ملفات جهازك أو رفعها إلى الإنترنت.':'The app needs your permission to select images from your gallery or file manager, resize them and save new copies. Android will open its system picker so you can grant access only to the images you choose. The app does not access all device files or upload them.')+'</p></div>');
+    '<div data-no-translate><p>'+(ar?'يحتاج التطبيق إلى إذنك لاختيار الصور من الاستوديو وتجهيزها وحفظ نسخ جديدة. سيعرض أندرويد منتقي الصور لتحديد الصور التي تسمح بالوصول إليها فقط. لا يتم الوصول إلى جميع ملفات جهازك أو رفعها إلى الإنترنت.':'The app needs your permission to select images from your gallery, resize them and save new copies. Android will open its photo picker so you can grant access only to the images you choose. The app does not access all device files or upload them.')+'</p></div>');
   button(ar?'السماح واختيار الصور':'Allow and choose images',()=>{
-    dismiss();inputType=type;$('files').value='';$('files').click();
+    localStorage.setItem('photoConsent','yes');dismiss();open();
   },$('content')).className='primary';
   button(ar?'إلغاء':'Cancel',dismiss,$('content')).className='secondary';
 }
@@ -145,7 +148,7 @@ async function select(n) {
   index=n;current=null;
   $('thumbs').innerHTML='';
   items.forEach((entry,j)=>{
-    const b=button('<img alt="الصورة '+(j+1)+'" src="'+entry.thumb+'">',()=>select(j),$('thumbs'));
+    const b=button('<img alt="الصورة '+(j+1)+'" src="'+entry.thumb+'">',()=>{if(entry.type!=='icon'&&entry.type!=='feature')select(j).then(()=>openPhotoEditor());else select(j);},$('thumbs'));
     pressed(b,j===n);
   });
   const active=$('thumbs').children[n];
@@ -155,6 +158,7 @@ async function select(n) {
   $('batch').hidden=items.length<2;
   $('add').disabled=items.length===8;
   $('preview').width=1;
+  $('photoEdit').hidden=['icon','feature'].includes(item().type);
   refresh();
   try {
     const img=await decode(item().url);
@@ -343,8 +347,8 @@ $('save').onclick=async()=>{
 };
 
 const policy={
- en:'<h3>Privacy policy</h3><p>GPC StoreFit:Image Resizer processes selected images locally on your device. It does not collect, transmit or sell personal data or images, and does not use advertising, analytics or tracking SDKs.</p><h3>Image access and storage</h3><p>The app requests your consent before opening Android’s system picker to access photos and image files from your gallery or file manager. The system grants access only to images you select. You can decline or cancel selection; no broad storage or all-files permission is requested. Originals are not modified. Exported copies are saved in Pictures/GPC StoreFit using Android MediaStore. Temporary editing data stays in memory during the session. Language and theme preferences are stored locally.</p><h3>Sharing and deletion</h3><p>Sharing is optional and initiated by you through Android’s share menu. The receiving app handles shared data under its own policy. Delete exported images using your gallery or file manager; clearing app data or uninstalling removes app preferences, but exported images may remain.</p><h3>Internet and independence</h3><p>The app does not request internet permission or upload images to Google Play. It is independent and not affiliated with Google. </p><h3>Developer contact</h3><p>For privacy questions, support or requests concerning local app data, contact the app developer at <bdi>alijasiim@gmail.com</bdi>.</p>',
- ar:'<h3>سياسة الخصوصية</h3><p>يعالج تطبيق GPC StoreFit:Image Resizer الصور المختارة محلياً على جهازك. لا يجمع أو يرسل أو يبيع البيانات الشخصية أو الصور، ولا يستخدم أدوات الإعلانات أو التحليلات أو التتبع.</p><h3>الوصول إلى الصور والتخزين</h3><p>يطلب التطبيق موافقتك قبل فتح منتقي أندرويد للوصول إلى الصور وملفات الصور من الاستوديو أو مدير الملفات. يمنح النظام الوصول إلى الصور التي تختارها فقط. يمكنك رفض الطلب أو إلغاء الاختيار، ولا يطلب التطبيق صلاحية الوصول الشامل إلى التخزين أو جميع الملفات. لا تُعدّل الصور الأصلية. تُحفظ النسخ المصدّرة في Pictures/GPC StoreFit عبر MediaStore. تبقى بيانات التحرير المؤقتة في الذاكرة أثناء الجلسة. تُحفظ تفضيلات اللغة والمظهر محلياً.</p><h3>المشاركة والحذف</h3><p>المشاركة اختيارية وتبدأ بطلبك عبر قائمة مشاركة أندرويد. يخضع التعامل مع البيانات المشتركة لسياسة التطبيق المستلم. يمكنك حذف الصور المصدّرة من المعرض أو مدير الملفات. يؤدي مسح بيانات التطبيق أو إزالته إلى حذف تفضيلاته، وقد تبقى الصور المصدّرة.</p><h3>الإنترنت والاستقلالية</h3><p>لا يطلب التطبيق إذن الإنترنت ولا يرفع الصور إلى Google Play. التطبيق مستقل ولا يتبع Google. </p><h3>بيانات التواصل مع المطور</h3><p>للاستفسارات المتعلقة بالخصوصية أو الدعم أو البيانات المحلية للتطبيق، تواصل مع مطور التطبيق عبر البريد الإلكتروني: <bdi>alijasiim@gmail.com</bdi>.</p>'
+ en:'<h3>Privacy policy</h3><p>GPC StoreFit:Image Resizer processes selected images locally on your device. It does not collect, transmit or sell personal data or images, and does not use advertising, analytics or tracking SDKs.</p><h3>Image access and storage</h3><p>The app remembers your consent locally and requests it only until accepted. The app requests your consent before opening Android’s system picker to access photos and image files from your gallery or file manager. The system grants access only to images you select. You can decline or cancel selection; no broad storage or all-files permission is requested. Originals are not modified. Exported copies are saved in Pictures/GPC StoreFit using Android MediaStore. Temporary editing data stays in memory during the session. Language and theme preferences are stored locally.</p><h3>Sharing and deletion</h3><p>Sharing is optional and initiated by you through Android’s share menu. The receiving app handles shared data under its own policy. Delete exported images using your gallery or file manager; clearing app data or uninstalling removes app preferences, but exported images may remain.</p><h3>Internet and independence</h3><p>The app does not request internet permission or upload images to Google Play. It is independent and not affiliated with Google. </p><h3>Developer contact</h3><p>For privacy questions, support or requests concerning local app data, contact the app developer at <bdi>alijasiim@gmail.com</bdi>.</p>',
+ ar:'<h3>سياسة الخصوصية</h3><p>يعالج تطبيق GPC StoreFit:Image Resizer الصور المختارة محلياً على جهازك. لا يجمع أو يرسل أو يبيع البيانات الشخصية أو الصور، ولا يستخدم أدوات الإعلانات أو التحليلات أو التتبع.</p><h3>الوصول إلى الصور والتخزين</h3><p>يحفظ التطبيق موافقتك محلياً ولا يكرر الطلب بعد قبولها. يطلب التطبيق موافقتك قبل فتح منتقي أندرويد للوصول إلى الصور وملفات الصور من الاستوديو أو مدير الملفات. يمنح النظام الوصول إلى الصور التي تختارها فقط. يمكنك رفض الطلب أو إلغاء الاختيار، ولا يطلب التطبيق صلاحية الوصول الشامل إلى التخزين أو جميع الملفات. لا تُعدّل الصور الأصلية. تُحفظ النسخ المصدّرة في Pictures/GPC StoreFit عبر MediaStore. تبقى بيانات التحرير المؤقتة في الذاكرة أثناء الجلسة. تُحفظ تفضيلات اللغة والمظهر محلياً.</p><h3>المشاركة والحذف</h3><p>المشاركة اختيارية وتبدأ بطلبك عبر قائمة مشاركة أندرويد. يخضع التعامل مع البيانات المشتركة لسياسة التطبيق المستلم. يمكنك حذف الصور المصدّرة من المعرض أو مدير الملفات. يؤدي مسح بيانات التطبيق أو إزالته إلى حذف تفضيلاته، وقد تبقى الصور المصدّرة.</p><h3>الإنترنت والاستقلالية</h3><p>لا يطلب التطبيق إذن الإنترنت ولا يرفع الصور إلى Google Play. التطبيق مستقل ولا يتبع Google. </p><h3>بيانات التواصل مع المطور</h3><p>للاستفسارات المتعلقة بالخصوصية أو الدعم أو البيانات المحلية للتطبيق، تواصل مع مطور التطبيق عبر البريد الإلكتروني: <bdi>alijasiim@gmail.com</bdi>.</p>'
 };
 function showPolicy(lang=language){
  sheet(lang==='ar'?'سياسة الخصوصية':'Privacy policy','<div data-no-translate dir="'+(lang==='ar'?'rtl':'ltr')+'">'+policy[lang]+'</div>');
@@ -361,4 +365,5 @@ function showSettings(){
 }
 $('settings').onclick=showSettings;
 $('settings').setAttribute('aria-label',language==='ar'?'الإعدادات':'Settings');
+$('photoEdit').onclick=openPhotoEditor;
 startLocalization();

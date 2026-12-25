@@ -68,9 +68,12 @@ public class MainActivity extends Activity {
                                                        FileChooserParams params) {
                 if (pending != null) pending.onReceiveValue(null);
                 pending = callback;
-                Intent intent = new Intent(Intent.ACTION_OPEN_DOCUMENT)
-                        .addCategory(Intent.CATEGORY_OPENABLE).setType("image/*")
-                        .putExtra(Intent.EXTRA_ALLOW_MULTIPLE,true);
+                Intent intent = new Intent("android.provider.action.PICK_IMAGES").setType("image/*");
+                if (params.getMode() == FileChooserParams.MODE_OPEN_MULTIPLE)
+                    intent.putExtra("android.provider.extra.PICK_IMAGES_MAX", 8);
+                if (intent.resolveActivity(getPackageManager()) == null)
+                    intent = new Intent(Intent.ACTION_GET_CONTENT).setType("image/*")
+                        .putExtra(Intent.EXTRA_ALLOW_MULTIPLE, params.getMode() == FileChooserParams.MODE_OPEN_MULTIPLE);
                 try {
                     startActivityForResult(intent, 42);
                 } catch (ActivityNotFoundException e) {
