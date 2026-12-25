@@ -17,9 +17,7 @@ public class MainActivity extends Activity {
     private WebView web;
     private ValueCallback<Uri[]> pending;
     private Gallery gallery;
-    private boolean nativeToolOpen,rendererRecovery;
-    private static final int NATIVE_TOOL=83;
-    private void openNative(Class<? extends Activity> cls){runOnUiThread(()->{if(nativeToolOpen||isFinishing()||isDestroyed()||rendererRecovery||pending!=null)return;nativeToolOpen=true;try{startActivityForResult(new Intent(this,cls),NATIVE_TOOL);}catch(RuntimeException e){nativeToolOpen=false;Toast.makeText(this,"Unable to open tool",Toast.LENGTH_SHORT).show();}});}
+    private boolean rendererRecovery;
 
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
@@ -46,7 +44,7 @@ public class MainActivity extends Activity {
         settings.setBlockNetworkLoads(true);
         settings.setSupportMultipleWindows(false);
         web.setWebViewClient(new WebViewClient() {
-            @Override public boolean onRenderProcessGone(WebView view, RenderProcessGoneDetail detail){if(rendererRecovery)return true;rendererRecovery=true;try{getSharedPreferences("diagnostics",0).edit().putString("last","WebView renderer ended; crash="+detail.didCrash()).commit();}catch(RuntimeException ignored){}if(pending!=null){try{pending.onReceiveValue(null);}catch(RuntimeException ignored){}pending=null;}if(view.getParent() instanceof android.view.ViewGroup)((android.view.ViewGroup)view.getParent()).removeView(view);view.destroy();web=null;if(!isFinishing()&&!isDestroyed()){Toast.makeText(MainActivity.this,getSharedPreferences("appearance",0).getBoolean("arabic",false)?"تمت إعادة تهيئة واجهة التطبيق. استعد المسودة المحفوظة إن وجدت.":"Interface recovered. Restore a saved draft if available.",Toast.LENGTH_LONG).show();recreate();}return true;}
+            @Override public boolean onRenderProcessGone(WebView view, RenderProcessGoneDetail detail){if(rendererRecovery)return true;rendererRecovery=true;try{getSharedPreferences("diagnostics",0).edit().putString("last","WebView renderer ended; crash="+detail.didCrash()).commit();}catch(RuntimeException ignored){}if(pending!=null){try{pending.onReceiveValue(null);}catch(RuntimeException ignored){}pending=null;}if(view.getParent() instanceof android.view.ViewGroup)((android.view.ViewGroup)view.getParent()).removeView(view);view.destroy();web=null;if(!isFinishing()&&!isDestroyed()){Toast.makeText(MainActivity.this,getSharedPreferences("appearance",0).getBoolean("arabic",false)?"تمت إعادة تهيئة واجهة التطبيق. أعد اختيار الصور.":"Interface recovered. Please select your images again.",Toast.LENGTH_LONG).show();recreate();}return true;}
 
             @Override public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest req) {
                 return true;
@@ -75,7 +73,7 @@ public class MainActivity extends Activity {
                                                        FileChooserParams params) {
                 if (pending != null) pending.onReceiveValue(null);
                 pending = callback;
-                String[] accept=params.getAcceptTypes();boolean video=false;if(accept!=null)for(String type:accept)if(type!=null&&type.contains("video/"))video=true;String mime=video?"video/*":"image/*";
+                String mime="image/*";
                 Intent intent = new Intent("android.provider.action.PICK_IMAGES").setType(mime);
                 if (params.getMode() == FileChooserParams.MODE_OPEN_MULTIPLE)
                     intent.putExtra("android.provider.extra.PICK_IMAGES_MAX", 8);
@@ -95,8 +93,6 @@ public class MainActivity extends Activity {
         gallery=new Gallery(this);web.addJavascriptInterface(gallery, "Gallery");
         web.addJavascriptInterface(new PortraitCutout(), "PortraitCutout");
         web.addJavascriptInterface(new CrashDiagnostics(this),"Diagnostics");
-        web.addJavascriptInterface(new Object(){ @JavascriptInterface public void open(){openNative(PublishingToolsActivity.class);} }, "PublishingTools");
-        web.addJavascriptInterface(new Object(){ @JavascriptInterface public void open(){ openNative(VideoStudioActivity.class); } }, "VideoStudio");
         if (Build.VERSION.SDK_INT >= 33) {
             getOnBackInvokedDispatcher().registerOnBackInvokedCallback(
                     android.window.OnBackInvokedDispatcher.PRIORITY_DEFAULT, this::handleBack);
@@ -141,7 +137,6 @@ public class MainActivity extends Activity {
 
     @Override protected void onActivityResult(int code, int result, Intent data) {
         super.onActivityResult(code,result,data);
-        if(code==NATIVE_TOOL){nativeToolOpen=false;return;}
         if (code != 42 || pending == null) return;
         Set<Uri> items = new LinkedHashSet<>();
         if (result == RESULT_OK && data != null) {
