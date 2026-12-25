@@ -367,6 +367,7 @@ $('settings').onclick=showSettings;
 $('settings').setAttribute('aria-label',language==='ar'?'الإعدادات':'Settings');
 $('photoEdit').onclick=openPhotoEditor;
 startLocalization();
+$('photoEdit').textContent=language==='ar'?'✎ استوديو التصميم':'✎ Design studio';
 const studioTr=(en,ar)=>language==='ar'?ar:en;
 async function blankDesign(type){if(busy||items.length>=8)return;const c=document.createElement('canvas'),d=presets[type][4][0];c.width=d[0];c.height=d[1];if(type!=='icon'){c.getContext('2d').fillStyle='#ffffff';c.getContext('2d').fillRect(0,0,c.width,c.height);}const b=await encode(c,'image/png'),entry={url:URL.createObjectURL(b),w:c.width,h:c.height,bytes:b.size,thumb:c.toDataURL()};choose(entry,type);items.push(entry);$('home').hidden=true;$('editor').hidden=false;await select(items.length-1);await openPhotoEditor();}
 function draftDB(){return new Promise((resolve,reject)=>{const r=indexedDB.open('storefit-projects',1);r.onupgradeneeded=()=>r.result.createObjectStore('drafts');r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error);});}
