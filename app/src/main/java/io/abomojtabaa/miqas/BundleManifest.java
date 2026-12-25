@@ -1,0 +1,11 @@
+package io.abomojtabaa.miqas;
+import java.io.*;import java.util.*;import java.nio.charset.StandardCharsets;
+final class BundleManifest {
+    static final class V{int tag;long n;byte[] b;V(int t,long x,byte[] y){tag=t;n=x;b=y;}}
+    static long var(ByteArrayInputStream in)throws IOException{long n=0;for(int i=0;i<64;i+=7){int b=in.read();if(b<0)throw new EOFException();n|=(long)(b&127)<<i;if((b&128)==0)return n;}throw new IOException("Invalid protobuf");}
+    static List<V> read(byte[] bytes)throws IOException{ByteArrayInputStream in=new ByteArrayInputStream(bytes);List<V> out=new ArrayList<>();while(in.available()>0){long key=var(in);int tag=(int)(key>>>3),wire=(int)(key&7);if(tag==0)throw new IOException("Invalid tag");if(wire==0)out.add(new V(tag,var(in),null));else if(wire==2){long len=var(in);if(len<0||len>in.available())throw new IOException("Invalid field");byte[] b=new byte[(int)len];if(b.length>0&&in.read(b)!=b.length)throw new EOFException();out.add(new V(tag,0,b));}else if(wire==1||wire==5){int n=wire==1?8:4;if(in.skip(n)!=n)throw new EOFException();}else throw new IOException("Unsupported protobuf field");}return out;}
+    static byte[] bytes(List<V> list,int tag){for(V v:list)if(v.tag==tag&&v.b!=null)return v.b;return new byte[0];}
+    static String str(List<V> list,int tag){return new String(bytes(list,tag),StandardCharsets.UTF_8);}
+    static void node(byte[] b,StringBuilder s,int depth)throws IOException{if(depth>32)return;List<V> node=read(b);byte[] e=bytes(node,2);if(e.length==0)return;List<V> element=read(e);String name=str(element,2);if(name.equals("manifest")||name.equals("uses-sdk")||name.startsWith("uses-permission")){s.append(name).append(": ");for(V v:element)if(v.tag==4&&v.b!=null){List<V> attr=read(v.b);String key=str(attr,2),value=str(attr,3);if(value.isEmpty())value="[compiled value]";s.append(key).append('=').append(value).append(' ');}s.append('\n');}for(V v:element)if(v.tag==5&&v.b!=null)node(v.b,s,depth+1);}
+    static String describe(InputStream in)throws IOException{ByteArrayOutputStream out=new ByteArrayOutputStream();byte[] b=new byte[8192];int n;while((n=in.read(b))!=-1){if(out.size()+n>4*1024*1024)throw new IOException("Manifest too large");out.write(b,0,n);}StringBuilder s=new StringBuilder();node(out.toByteArray(),s,0);return s.length()==0?"Manifest fields unavailable\n":s.toString();}
+}

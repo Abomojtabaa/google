@@ -96,7 +96,7 @@ public final class Gallery {
         }catch(Exception e){cancelZip();return false;}
     }
     @JavascriptInterface public boolean addZip(String name,String encoded){
-        if(zip==null||name==null||!name.matches("[a-z]+_[1-8][.](png|jpg)")||encoded==null||encoded.length()>10666668)return false;
+        if(zip==null||name==null||name.length()>240||!name.matches("[A-Za-z0-9_-][A-Za-z0-9._/-]*")||java.util.Arrays.stream(name.split("/",-1)).anyMatch(part->part.isEmpty()||part.equals(".")||part.equals(".."))||encoded==null||encoded.length()>10666668)return false;
         try{zip.putNextEntry(new java.util.zip.ZipEntry(name));zip.write(Base64.decode(encoded,Base64.NO_WRAP));zip.closeEntry();return true;}catch(Exception e){cancelZip();return false;}
     }
     @JavascriptInterface public boolean finishZip(){
