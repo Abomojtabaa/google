@@ -138,3 +138,20 @@ html[data-theme=dark] .studio-shell{background:#151522;color:#f3efff}
 
 
 .studio-shell{background:var(--paper)}
+
+/* Reusable design styles inside the existing Studio tabs. */
+.studio-feature{border:1px solid var(--line);border-radius:15px;padding:10px;display:grid;gap:9px;background:var(--paper);min-width:0}
+.studio-feature h3{margin:0;font-size:14px;font-weight:700}.studio-hint{font-size:12px;line-height:1.6;margin:0;color:var(--muted)}
+.studio-frame-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.studio-shell .studio-frame-card{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:7px 3px;min-height:94px;font-size:11px;line-height:1.3;text-align:center;min-width:0;overflow-wrap:anywhere}
+.studio-frame-card strong{font-weight:600}.studio-frame-card[aria-pressed=true]{border:2px solid var(--purple);background:#7953e815}
+.studio-frame-sample{display:grid;place-items:center;width:46px;aspect-ratio:var(--frame-shape);border-radius:var(--frame-radius);background:var(--frame-color);box-shadow:0 3px 5px #0003;padding:4px;position:relative;max-height:50px}
+.studio-frame-sample>span{width:100%;height:100%;border-radius:2px;background:linear-gradient(155deg,#d7dbff,#a5acf0 48%,#5667c1)}
+.studio-frame-card[data-frame=polaroid] .studio-frame-sample{padding-bottom:12px}.studio-frame-card[data-frame=gallery] .studio-frame-sample{outline:1px solid #999;outline-offset:-2px;padding:6px}.studio-frame-card[data-frame=gold] .studio-frame-sample{border:2px double #fff0b9}.studio-frame-card[data-frame=float] .studio-frame-sample{box-shadow:0 7px 10px #0005}.studio-frame-card[data-frame=desktop] .studio-frame-sample:after{content:'';width:18px;height:4px;background:var(--frame-color);position:absolute;bottom:-4px;border-radius:0 0 3px 3px}
+.studio-auto-colors{display:grid;gap:7px}.studio-auto-colors:empty{display:none}.studio-palette-swatches,.studio-gradient-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.studio-shell .studio-palette-color{min-height:45px;direction:ltr;font-size:10px;font-weight:bold;padding:4px}.studio-shell .studio-gradient-grid button{min-height:44px;font-size:11px;font-weight:bold;padding:5px}
+.studio-shell .studio-feature-primary{background:#6942dd;color:white;border-color:transparent;font-weight:700}
+.studio-feature>input[type=text]{width:100%;border:1px solid var(--line);background:var(--paper);color:var(--ink);padding:10px;border-radius:10px;font:inherit}
+.studio-preset-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.studio-preset-actions button{font-size:12px}
+.studio-preset-list{display:grid;gap:6px}.studio-preset-row{display:flex;gap:5px;align-items:center;min-width:0}.studio-preset-row button{font-size:11px;padding:8px 6px}.studio-preset-row .studio-preset-name{flex:1;text-align:start;justify-content:flex-start;overflow-wrap:anywhere;min-width:0}.studio-preset-name[aria-pressed=true]{border-color:var(--purple);color:var(--purple)}
+@media(max-width:350px){.studio-frame-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
