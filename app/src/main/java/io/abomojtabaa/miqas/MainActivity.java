@@ -21,7 +21,8 @@ public class MainActivity extends Activity {
 
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
-        CrashDiagnostics.install(getApplicationContext());
+        // Remove reports retained by older versions of the app.
+        deleteSharedPreferences("diagnostics");
         FrameLayout root = new FrameLayout(this);
         if (Build.VERSION.SDK_INT >= 30) {
             getWindow().setDecorFitsSystemWindows(false);
@@ -44,7 +45,7 @@ public class MainActivity extends Activity {
         settings.setBlockNetworkLoads(true);
         settings.setSupportMultipleWindows(false);
         web.setWebViewClient(new WebViewClient() {
-            @Override public boolean onRenderProcessGone(WebView view, RenderProcessGoneDetail detail){if(rendererRecovery)return true;rendererRecovery=true;try{getSharedPreferences("diagnostics",0).edit().putString("last","WebView renderer ended; crash="+detail.didCrash()).commit();}catch(RuntimeException ignored){}if(pending!=null){try{pending.onReceiveValue(null);}catch(RuntimeException ignored){}pending=null;}if(view.getParent() instanceof android.view.ViewGroup)((android.view.ViewGroup)view.getParent()).removeView(view);view.destroy();web=null;if(!isFinishing()&&!isDestroyed()){Toast.makeText(MainActivity.this,getSharedPreferences("appearance",0).getBoolean("arabic",false)?"تمت إعادة تهيئة واجهة التطبيق. أعد اختيار الصور.":"Interface recovered. Please select your images again.",Toast.LENGTH_LONG).show();recreate();}return true;}
+            @Override public boolean onRenderProcessGone(WebView view, RenderProcessGoneDetail detail){if(rendererRecovery)return true;rendererRecovery=true;if(pending!=null){try{pending.onReceiveValue(null);}catch(RuntimeException ignored){}pending=null;}if(view.getParent() instanceof android.view.ViewGroup)((android.view.ViewGroup)view.getParent()).removeView(view);view.destroy();web=null;if(!isFinishing()&&!isDestroyed()){Toast.makeText(MainActivity.this,Gallery.localized(MainActivity.this,"Interface recovered. Please select your images again.","تمت إعادة تهيئة واجهة التطبيق. أعد اختيار الصور.","Interface rétablie. Sélectionnez à nouveau vos images.","Oberfläche wiederhergestellt. Bitte Bilder erneut auswählen.","Interfaz recuperada. Vuelve a seleccionar tus imágenes."),Toast.LENGTH_LONG).show();recreate();}return true;}
 
             @Override public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest req) {
                 return true;
@@ -85,14 +86,13 @@ public class MainActivity extends Activity {
                 } catch (ActivityNotFoundException e) {
                     pending.onReceiveValue(null);
                     pending = null;
-                    Toast.makeText(MainActivity.this, getSharedPreferences("appearance", 0).getBoolean("arabic", false) ? "تعذّر فتح منتقي الصور" : "Could not open image picker", Toast.LENGTH_LONG).show();
+                    Toast.makeText(MainActivity.this, Gallery.localized(MainActivity.this,"Could not open image picker","تعذّر فتح منتقي الصور","Impossible d’ouvrir le sélecteur d’images","Bildauswahl konnte nicht geöffnet werden","No se pudo abrir el selector de imágenes"), Toast.LENGTH_LONG).show();
                 }
                 return true;
             }
         });
         gallery=new Gallery(this);web.addJavascriptInterface(gallery, "Gallery");
         web.addJavascriptInterface(new PortraitCutout(), "PortraitCutout");
-        web.addJavascriptInterface(new CrashDiagnostics(this),"Diagnostics");
         if (Build.VERSION.SDK_INT >= 33) {
             getOnBackInvokedDispatcher().registerOnBackInvokedCallback(
                     android.window.OnBackInvokedDispatcher.PRIORITY_DEFAULT, this::handleBack);

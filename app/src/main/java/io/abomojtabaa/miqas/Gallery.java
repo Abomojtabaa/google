@@ -25,13 +25,13 @@ public final class Gallery {
 
     @JavascriptInterface public void setPreferences(String language, String theme) {
         activity.getSharedPreferences("appearance", 0).edit()
-            .putBoolean("arabic", "ar".equals(language)).putBoolean("dark", "dark".equals(theme)).apply();
+            .putString("language", language).putBoolean("arabic", "ar".equals(language)).putBoolean("dark", "dark".equals(theme)).apply();
         if (activity instanceof MainActivity) activity.runOnUiThread(() -> ((MainActivity)activity).applyAppearance());
     }
     @JavascriptInterface public void reloadPage() {
         if (activity instanceof MainActivity) activity.runOnUiThread(() -> ((MainActivity)activity).reloadPage());
     }
-    private boolean arabic() { return activity.getSharedPreferences("appearance", 0).getBoolean("arabic", false); }
+    static String localized(android.content.Context c,String en,String ar,String fr,String de,String es){android.content.SharedPreferences prefs=c.getSharedPreferences("appearance",0);String lang=prefs.getString("language",prefs.getBoolean("arabic",false)?"ar":"en");switch(lang){case "ar":return ar;case "fr":return fr;case "de":return de;case "es":return es;default:return en;}}
     @JavascriptInterface public void beginBatch() { completed.clear(); }
 
     @JavascriptInterface public boolean save(String name, String encoded) {
@@ -133,9 +133,9 @@ public final class Gallery {
         activity.runOnUiThread(() -> {
             if (activity.isFinishing() || activity.isDestroyed()) return;
             try {
-                activity.startActivity(Intent.createChooser(share, arabic() ? "مشاركة الصور" : "Share images"));
+                activity.startActivity(Intent.createChooser(share, localized(activity,"Share images","مشاركة الصور","Partager les images","Bilder teilen","Compartir imágenes")));
             } catch (RuntimeException e) {
-                Toast.makeText(activity, arabic() ? "تعذّرت المشاركة. الصور محفوظة في المعرض." : "Sharing failed. Images remain saved in the gallery.", Toast.LENGTH_LONG).show();
+                Toast.makeText(activity, localized(activity,"Sharing failed. Images remain saved in the gallery.","تعذّرت المشاركة. الصور محفوظة في المعرض.","Échec du partage. Les images restent dans la galerie.","Teilen fehlgeschlagen. Bilder bleiben in der Galerie gespeichert.","No se pudo compartir. Las imágenes siguen guardadas en la galería."), Toast.LENGTH_LONG).show();
             }
         });
     }

@@ -3,8 +3,8 @@ let photoPanel=null,photoOpening=false;
 function closePhotoEditor(){if(!photoPanel)return false;if(photoPanel.studioCleanup)photoPanel.studioCleanup();photoPanel.remove();photoPanel=null;document.body.style.overflow='';$('editor').inert=false;return true;}
 async function openPhotoEditor(){
  if(photoPanel||photoOpening||busy||!item())return;
- const a=item();let img;photoOpening=true;try{img=await decode(a.originalUrl||a.url);}catch(e){toast(language==='ar'?'تعذر فتح الصورة':'Unable to open image');return;}finally{photoOpening=false;}if(photoPanel||item()!==a||$('editor').hidden){img.removeAttribute('src');return;}
- const ar=language==='ar', tr=(en,arab)=>ar?arab:en;
+ const a=item();let img;photoOpening=true;try{img=await decode(a.originalUrl||a.url);}catch(e){toast(localText('Unable to open image','تعذر فتح الصورة'));return;}finally{photoOpening=false;}if(photoPanel||item()!==a||$('editor').hidden){img.removeAttribute('src');return;}
+ const ar=language==='ar', tr=localText;
  const p=document.createElement('section');photoPanel=p;p.dataset.noTranslate='';
  p.className='studio-shell';
  p.innerHTML='<div style="display:flex;justify-content:space-between;gap:8px"><button id="peCancel">'+tr('Cancel','إلغاء')+'</button><strong>'+tr('Design studio','استوديو التصميم')+'</strong><button id="peSave">'+tr('Save','حفظ')+'</button></div><div style="flex:1;min-height:180px;display:grid;place-items:center;background:#777"><canvas id="peCanvas" style="max-width:100%;max-height:45vh;object-fit:contain"></canvas></div>';
